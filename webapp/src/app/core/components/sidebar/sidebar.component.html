@@ -1,0 +1,40 @@
+<div class="sidebar-container">
+  
+  <div class="nav-section">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">
+      <i class="bi bi-house-door-fill"></i>
+      <span>Inicio</span>
+    </a>
+    <a routerLink="/sync" routerLinkActive="active" class="nav-item">
+      <i class="bi bi-cpu"></i>
+      <span>Sincronización ESP32</span>
+    </a>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="library-section">
+    <div class="library-header">
+      <h3>
+        <i class="bi bi-collection-play"></i>
+        Tu Biblioteca
+      </h3>
+      <div class="actions">
+        <!-- Icons for future actions -->
+        <i class="bi bi-plus-lg p-2" style="cursor: pointer; transition: color 0.1s; color: var(--text-secondary);" onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--text-secondary)'"></i>
+        <i class="bi bi-arrow-right p-2" style="cursor: pointer; transition: color 0.1s; color: var(--text-secondary);" onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--text-secondary)'"></i>
+      </div>
+    </div>
+
+    <div class="album-list">
+      <div class="album-item" *ngFor="let item of library">
+        <img [src]="item.cover" alt="Cover">
+        <div class="album-info">
+          <span class="album-title">{{ item.title }}</span>
+          <span class="album-artist">{{ item.type }} • {{ item.artist }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

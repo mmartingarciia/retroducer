@@ -13,54 +13,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   imports: [CommonModule, FormsModule],
   templateUrl: './dashboard.html',
   styles: [`
-    :host { display: block; background-color: #121212; min-height: 100vh; color: white; padding-bottom: 80px; }
-    
-    /* Top Bar */
-    .top-bar { background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); z-index: 100; padding: 16px; position: sticky; top: 0; }
-    .search-input { 
-      background: #242424; border: 1px solid transparent; border-radius: 500px; 
-      color: white; padding: 12px 48px; width: 360px; transition: 0.3s;
-    }
-    .search-input:hover { background: #2a2a2a; border-color: #535353; }
-    .search-input:focus { background: #242424; border-color: white; outline: none; }
-    .nav-btn { width: 32px; height: 32px; background: rgba(0,0,0,0.7); border: none; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    
-    /* Filter Pills */
-    .filter-pill { 
-      background: rgba(255,255,255,0.07); border: none; color: white; padding: 8px 16px; border-radius: 32px; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: 0.2s;
-    }
-    .filter-pill:hover, .filter-pill.active { background: white; color: black; }
-
-    /* Hero Grid */
-    .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-bottom: 24px; }
-    .hero-card { 
-      background: rgba(255,255,255,0.07); border-radius: 4px; overflow: hidden; display: flex; align-items: center; cursor: pointer; transition: background 0.3s;
-    }
-    .hero-card:hover { background: rgba(255,255,255,0.15); }
-    .hero-img { width: 64px; height: 64px; object-fit: cover; box-shadow: 0 4px 60px rgba(0,0,0,0.5); }
-    .hero-text { font-weight: 700; padding: 0 16px; font-size: 0.9rem; }
-
-    /* Sections */
-    .section-header { display: flex; justify-content: space-between; align-items: end; margin-bottom: 16px; padding: 0 8px; }
-    .section-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; cursor: pointer; }
-    .section-title:hover { text-decoration: underline; }
-    .show-all { font-size: 0.875rem; font-weight: 700; color: #b3b3b3; cursor: pointer; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em; }
-    .show-all:hover { text-decoration: underline; color: white; }
-
-    .horizontal-scroll { display: flex; gap: 24px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: none; }
-    .horizontal-scroll::-webkit-scrollbar { display: none; }
-    
-    .media-card { 
-      width: 180px; min-width: 180px; background: #181818; padding: 16px; border-radius: 8px; cursor: pointer; transition: background 0.3s;
-    }
-    .media-card:hover { background: #282828; }
-    .media-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
-    .media-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; color: white; }
-    .media-desc { font-size: 0.875rem; color: #a7a7a7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
-
-    /* Utility */
-    .btn-icon { width: 48px; height: 48px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; background: #1f1f1f; color: white; cursor: pointer; }
-    .btn-icon:hover { transform: scale(1.05); color: white; }
+    :host { display: block; color: white; }
   `]
 })
 export class DashboardComponent {
@@ -239,6 +192,5 @@ export class DashboardComponent {
 
   goToAlbum(id: string) { this.router.navigate(['/album', id]); }
 
-  // Navigate to playlist (Library)
-  goToLibrary() { this.router.navigate(['/playlist']); }
+  goToLibrary() { this.router.navigate(['/sync']); }
 }

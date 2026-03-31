@@ -1,0 +1,57 @@
+<div class="player-container">
+  
+  <div class="now-playing">
+    <img src="https://i.scdn.co/image/ab67616d0000b273ea7caaff71dea1051d49b2fe" alt="Cover">
+    <div class="track-info">
+      <span class="track-title">Time</span>
+      <span class="track-artist">Pink Floyd</span>
+    </div>
+    <button class="control-btn ms-2" title="Me gusta">
+      <i class="bi bi-heart"></i>
+    </button>
+  </div>
+
+  <div class="player-controls">
+    <div class="buttons-container">
+      <button class="control-btn" title="Aleatorio">
+        <i class="bi bi-shuffle"></i>
+      </button>
+      <button class="control-btn" title="Anterior">
+        <i class="bi bi-skip-start-fill"></i>
+      </button>
+      
+      <button class="control-btn play-btn" (click)="togglePlay()">
+        <i class="bi" [ngClass]="isPlaying ? 'bi-pause-fill' : 'bi-play-fill'"></i>
+      </button>
+      
+      <button class="control-btn" title="Siguiente">
+        <i class="bi bi-skip-end-fill"></i>
+      </button>
+      <button class="control-btn" title="Repetir">
+        <i class="bi bi-repeat"></i>
+      </button>
+    </div>
+
+    <div class="progress-container">
+      <span>2:35</span>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill"></div>
+        <div class="progress-thumb"></div>
+      </div>
+      <span>7:04</span>
+    </div>
+  </div>
+
+  <div class="extra-controls">
+    <div class="volume-container">
+      <button class="control-btn">
+        <i class="bi bi-volume-up"></i>
+      </button>
+      <div class="volume-bar-bg">
+        <div class="volume-bar-fill"></div>
+        <div class="volume-thumb"></div>
+      </div>
+    </div>
+  </div>
+
+</div>

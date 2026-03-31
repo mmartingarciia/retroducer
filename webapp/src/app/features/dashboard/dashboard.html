@@ -1,147 +1,62 @@
-<div class="h-100">
-    <!-- Top Bar -->
-    <div class="top-bar d-flex align-items-center gap-3">
-        <button class="nav-btn" disabled><i class="bi bi-chevron-left"></i></button>
-        <button class="nav-btn" disabled><i class="bi bi-chevron-right"></i></button>
-
-        <div class="position-relative flex-grow-1 mx-2" style="max-width: 400px;">
-            <i class="bi bi-search position-absolute text-muted" style="left: 14px; top: 12px; font-size: 1.1rem;"></i>
-            <input type="text" class="search-input" [disabled]="!hasCredentials" [(ngModel)]="searchQuery"
-                (input)="onSearchInput()" placeholder="¿Qué querés reproducir?">
-        </div>
-
-        <div class="ms-auto d-flex align-items-center gap-3">
-            <button class="filter-pill active" *ngIf="!searchQuery" (click)="goToLibrary()">Gestor de Archivos</button>
-
-            <div class="d-flex align-items-center gap-2 px-3 py-1 rounded-pill" style="background: rgba(0,0,0,0.3)">
-                <i class="bi" [ngClass]="isConnected ? 'bi-wifi text-success' : 'bi-wifi-off text-danger'"></i>
-                <span class="small fw-bold" [class.text-muted]="!isConnected">{{ isConnected ? 'Conectado' : 'Sin
-                    conexión' }}</span>
+<div class="p-8 lg:p-12">
+    <!-- Hero Bento Section -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div class="md:col-span-2 relative h-[340px] rounded-3xl overflow-hidden group">
+            <img class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 rounded-2xl" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCyzFRvEtYeqsWjRkTgG251jiKML08r63jYtaxT3Zby32elOZKXpzHs1s24aeYoSTKM3ovraGrVB4Ez8uY2qI7LnL8fO45CL17DYrNL59UEarI4VHvHooWlCTPQGoAL2we5C1qs_TaXk9dzc3cEutMAOCV4GcXzdh-D3TF4XXIaWLjudBMSGa0A3wbH09bVJoD9g_-Egaf1gys_oDAKOCa-mVFxDFikY7lUVQZYZb6779_ag0r5lOK0muG-hqCSwR72aib8MRAWbxQ" alt="Hero"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 p-10">
+                <span class="text-secondary font-bold text-xs uppercase tracking-widest mb-3 block">Featured Release</span>
+                <h2 class="font-headline text-5xl font-black mb-4 tracking-tighter">Obsidian Pulse</h2>
+                <p class="text-on-surface-variant max-w-md mb-6 font-body">The new experimental album by <span class="text-white font-semibold">The Glitch Prophet</span> is now streaming exclusively.</p>
+                <div class="flex gap-4">
+                    <button class="bg-gradient-to-r from-primary to-primary-container text-on-primary text-on-primary-fixed px-8 py-3 rounded-full font-headline font-bold text-xs uppercase tracking-widest hover:scale-105 transition-transform active:scale-95">
+                        Listen Now
+                    </button>
+                    <button class="bg-white/10 backdrop-blur-md text-white px-8 py-3 rounded-full font-headline font-bold text-xs uppercase tracking-widest hover:bg-white/20 transition-colors">
+                        Save
+                    </button>
+                </div>
             </div>
-
-            <button class="btn-icon" title="Configuración" (click)="toggleSettings()">
-                <i class="bi bi-gear"></i>
-            </button>
-
-            <button class="btn-icon" title="Mi Perfil" (click)="toggleProfile()">
-                <img *ngIf="userProfile?.images?.[0]?.url" [src]="userProfile.images[0].url"
-                    class="rounded-circle w-100 h-100">
-                <span *ngIf="!userProfile?.images?.[0]?.url" class="fw-bold" style="font-size: 0.9rem;">
-                    {{ userProfile ? userProfile?.display_name?.charAt(0) : '?' }}
-                </span>
-            </button>
-
-            <button *ngIf="!userProfile" class="btn btn-light rounded-pill px-4 fw-bold small" (click)="login()">
-                Iniciar Sesión
-            </button>
+        </div>
+        <div class="bg-surface-container-high rounded-3xl p-8 flex flex-col justify-between border border-white/5 relative overflow-hidden">
+            <div class="relative z-10">
+                <h3 class="font-headline text-2xl font-bold mb-2">Curated for You</h3>
+                <p class="text-on-surface-variant text-sm">Based on your recent listening of Synthwave and Ambient.</p>
+            </div>
+            <div class="relative z-10 space-y-4">
+                <!-- Shortcuts (Mock Data iteration) -->
+                <div *ngFor="let sc of shortcuts | slice:0:2" class="flex items-center gap-4 bg-black/20 p-3 rounded-2xl hover:bg-black/40 transition-colors cursor-pointer">
+                    <img class="w-10 h-10 rounded-2xl" [src]="sc.img" alt=""/>
+                    <div>
+                        <p class="text-sm font-bold">{{ sc.title }}</p>
+                        <p class="text-[10px] text-on-surface-variant uppercase tracking-wider">Discovery Mix</p>
+                    </div>
+                </div>
+            </div>
+            <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-primary/20 blur-[60px] rounded-full"></div>
         </div>
     </div>
 
-    <!-- Main Content -->
-    <div class="px-4 pb-5">
-
-        <!-- Credentials Warning / Settings -->
-        <div *ngIf="!hasCredentials || showSettings"
-            class="alert alert-warning mb-4 d-flex align-items-center justify-content-between">
-            <div>
-                <h5 class="mb-1">{{ hasCredentials ? 'Configuración de API' : 'Vincular API de Spotify' }}</h5>
-                <p class="mb-0 small">Ingresa el Client ID de tu Dashboard de Desarrollador.</p>
-                <div *ngIf="errorMessage" class="text-danger small fw-bold mt-1">{{ errorMessage }}</div>
-            </div>
-            <div class="d-flex gap-2">
-                <input [(ngModel)]="clientIdInput" class="form-control input-dark w-auto" placeholder="Client ID">
-                <input [(ngModel)]="clientSecretInput" class="form-control input-dark w-auto"
-                    placeholder="Client Secret">
-                <button (click)="saveCredentials()" class="btn btn-success rounded-pill fw-bold text-black px-4"
-                    [disabled]="isLoading">
-                    {{ isLoading ? '...' : 'Guardar' }}
-                </button>
-            </div>
+    <!-- Content Rows (Iterating over Sections) -->
+    <section *ngFor="let section of sections" class="mb-12">
+        <div class="flex items-center justify-between mb-8">
+            <h3 class="font-headline text-2xl font-extrabold tracking-tight">{{ section.title }}</h3>
+            <button class="text-primary text-xs font-bold uppercase tracking-widest hover:underline">Show All</button>
         </div>
-
-        <!-- General Error -->
-        <div *ngIf="errorMessage && hasCredentials" class="alert alert-danger">
-            {{ errorMessage }}
-        </div>
-
-        <!-- 1. HOME VIEW (Shortcuts + Sections) -->
-        <div *ngIf="!searchResults">
-            <!-- Filter Pills Row -->
-            <div class="d-flex gap-2 mb-4">
-                <button class="filter-pill active">Todo</button>
-                <button class="filter-pill">Música</button>
-                <button class="filter-pill">Podcasts</button>
-            </div>
-
-            <!-- Last Synced Section (New) -->
-            <div *ngIf="lastSyncedTracks.length > 0" class="mb-5">
-                <div class="section-header">
-                    <div class="section-title">Subido recientemente al ESP32</div>
-                </div>
-                <div class="horizontal-scroll">
-                    <div *ngFor="let track of lastSyncedTracks" class="media-card">
-                        <img [src]="track.cover || 'assets/default-cover.png'" class="media-img">
-                        <div class="media-title">{{ track.name }}</div>
-                        <div class="media-desc">Subido: {{ track.syncedAt | date:'short' }}</div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+            <!-- Album Cards -->
+            <div *ngFor="let item of section.items" class="group cursor-pointer">
+                <div class="relative aspect-square mb-4 overflow-hidden bg-surface-container rounded-3xl">
+                    <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 rounded-2xl" [src]="item.img" alt=""/>
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-transform">
+                            <span class="material-symbols-outlined text-on-primary text-3xl" data-icon="play_arrow" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Shortcuts Grid -->
-            <div class="hero-grid">
-                <div *ngFor="let item of shortcuts" class="hero-card shadow-sm">
-                    <img [src]="item.img" class="hero-img">
-                    <div class="hero-text text-truncate">{{ item.title }}</div>
-                </div>
-            </div>
-
-            <!-- Sections -->
-            <div *ngFor="let section of sections" class="mb-5">
-                <div class="section-header">
-                    <div class="section-title">{{ section.title }}</div>
-                    <div class="show-all">Mostrar todo</div>
-                </div>
-                <div class="horizontal-scroll">
-                    <div *ngFor="let item of section.items" class="media-card">
-                        <img [src]="item.img" class="media-img">
-                        <div class="media-title">{{ item.title }}</div>
-                        <div class="media-desc">{{ item.desc }}</div>
-                    </div>
-                </div>
+                <h4 class="font-headline font-bold text-sm truncate">{{ item.title }}</h4>
+                <p class="text-xs text-on-surface-variant truncate">{{ item.desc || 'Album' }}</p>
             </div>
         </div>
-
-        <!-- 2. SEARCH RESULTS VIEW -->
-        <div *ngIf="searchResults" class="mb-5 animate__animated animate__fadeIn">
-            <!-- Albums -->
-            <div class="section-header mt-2">
-                <div class="section-title">Resultados para "{{ searchQuery }}"</div>
-            </div>
-
-            <div *ngIf="searchResults.albums" class="horizontal-scroll">
-                <div *ngFor="let album of searchResults.albums.items" class="media-card" (click)="goToAlbum(album.id)">
-                    <img [src]="album.images[0]?.url" class="media-img">
-                    <div class="media-title">{{ album.name }}</div>
-                    <div class="media-desc">Album • {{ album.artists[0].name }}</div>
-                </div>
-            </div>
-
-            <!-- Artists (Optional/Extra) -->
-            <div *ngIf="searchResults.artists" class="mt-4">
-                <div class="section-header">
-                    <div class="section-title">Artistas</div>
-                </div>
-                <div class="horizontal-scroll">
-                    <div *ngFor="let artist of searchResults.artists.items" class="media-card"
-                        style="text-align: center;">
-                        <img [src]="artist.images[0]?.url" class="media-img rounded-circle"
-                            style="box-shadow: 0 4px 20px rgba(0,0,0,0.3)">
-                        <div class="media-title">{{ artist.name }}</div>
-                        <div class="media-desc">Artista</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
+    </section>
 </div>
