@@ -74,7 +74,8 @@ module.exports = {
         "on-primary-fixed": "#000000"
       },
       fontFamily: {
-        "title": ["Caprasimo", "serif"],
+        // Caprasimo no trae letras como la ř: esas salen de Fraunces, que se le parece
+        "title": ["Caprasimo", "Fraunces", "serif"],
         "sans": ["Outfit", "sans-serif"],
         "display": ["Manrope", "sans-serif"],
         "headline": ["Manrope", "sans-serif"],
