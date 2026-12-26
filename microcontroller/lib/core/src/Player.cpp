@@ -86,6 +86,11 @@ Track Player::track() const {
     return playing;
 }
 
+Player::Place Player::place() const {
+    const Lock lock(mutex);
+    return {queue.place() + 1, queue.size()};
+}
+
 uint32_t Player::second() const {
     const Lock lock(mutex);
     const uint32_t read = file.isOpen() ? file.place().frame : resumeAt.frame;

@@ -6,7 +6,7 @@ Reproductor de música de bolsillo basado en un **ESP32**, que suena sin interne
 |---|---|---|
 | `webapp/` | Biblioteca, reproductor y vista del dispositivo (Angular 21, Tailwind) | Funciona |
 | `backend/` | Lee los FLAC, los sirve y los pasa al aparato (Node, Express) | Funciona |
-| `microcontroller/` | Firmware del ESP32 (C++, PlatformIO) | En camino: recibe música y la manda a los auriculares, sin probar en la placa |
+| `microcontroller/` | Firmware del ESP32 (C++, PlatformIO) | En camino: recibe música, la manda a los auriculares y tiene menú; sin probar en la placa |
 | `docs/bom.md` | Lista de compras y decisiones de hardware | |
 
 ## Cómo levantarlo
@@ -86,20 +86,31 @@ Guarda lo que recibe en `backend/device/simulated-sd/`, que no se sube al reposi
 
 ### Firmware
 
-Lee la microSD, recibe álbumes por WiFi y manda la música a los auriculares. Todavía no se probó en la placa.
+Lee la microSD, recibe álbumes por WiFi, manda la música a los auriculares y tiene su menú en la pantalla. Todavía no se probó en la placa.
 
-La perilla cambia el volumen. Un clic es play o pausa, dos es el tema siguiente y tres, el anterior. Hasta que haya pantalla, lo demás se maneja escribiendo en `pio device monitor`:
+| Perilla | En lo que suena | En el menú |
+|---|---|---|
+| Girar | Volumen | Moverse |
+| Un clic | Play o pausa | Elegir |
+| Dos o tres clics | Tema siguiente o anterior | |
+| Mantener un segundo | Abrir el menú | Volver |
 
-| Comando | Qué hace |
-|---|---|
-| `b` | Buscar auriculares (tienen que estar en modo de emparejamiento) |
-| `c 1` | Conectar los primeros de la lista. Después se conectan solos |
-| `a` | Ver los álbumes |
-| `p 3` | Reproducir el álbum 3 |
-| `r` | Mezclar toda la música |
-| `m` | Ver la memoria libre |
+La pantalla se apaga a los 15 segundos. Girar o apretar la prende y además hace lo suyo.
 
-Para recibir música, mantené apretado el encoder un segundo; otra vez, para apagar el WiFi. La primera vez crea la red `Retroducer-` y su identificador: conectate con el celular, con la contraseña que escribe el aparato, y elegí el WiFi de tu casa. Después aparece en `http://retroducer.local`, que es el `DEVICE_URL` para usarlo.
+Para recibir música, elegí *Recibir música*. La primera vez el aparato crea su propia red: conectate con el celular, con la contraseña que muestra la pantalla, y elegí el WiFi de tu casa. Después aparece en `http://retroducer.local`, que es el `DEVICE_URL` para usarlo.
+
+#### Verlo en la compu
+
+```bash
+cd microcontroller
+pio run -e simulator -t exec
+```
+
+Abre la pantalla en una ventana, con el mismo menú y reproductor que el aparato, y suena por la compu. Necesita SDL2. La música es la que mandaste desde la web al ESP simulado; los auriculares y el WiFi son de mentira.
+
+La rueda del mouse o las flechas giran la perilla, el clic o la barra espaciadora la aprietan y la H aleja o acerca los auriculares.
+
+#### Compilar y probar
 
 Los pines están en `microcontroller/src/Pins.h`.
 
@@ -108,5 +119,5 @@ cd microcontroller
 pio test -e native   # pruebas en la compu, sin la placa
 pio run              # compilar
 pio run -t upload    # pasarlo a la placa
-pio device monitor   # ver lo que escribe
+pio device monitor   # ver lo que escribe; con la tecla m, la memoria libre
 ```

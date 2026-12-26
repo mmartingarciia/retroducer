@@ -27,12 +27,12 @@ std::string randomDigits(size_t count) {
 }
 }  // namespace
 
-void HomeNetwork::start() {
+void HomeNetwork::start(bool change) {
     if (current != State::Off) return;
     WiFi.persistent(false);  // it is saved here, and only once it is known to work
     credentials = readSaved();
     isSaved = !credentials.network.empty();
-    if (isSaved) connect();
+    if (isSaved && !change) connect();
     else openSetup("");
 }
 

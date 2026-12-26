@@ -24,6 +24,10 @@ public:
     /** Track that is playing, or NONE if the queue is empty. */
     int current() const;
 
+    /** Place of the current track in the play order, from 0. */
+    size_t place() const { return position; }
+    size_t size() const { return order.size(); }
+
     /** Moves `steps` places. Stays where it is and returns false if there is nothing there. */
     bool skip(int steps);
 

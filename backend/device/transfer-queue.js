@@ -8,6 +8,11 @@ function deviceFolder(albumId) {
   return crypto.createHash('sha1').update(albumId).digest('hex').slice(0, 12);
 }
 
+/** Some titles have the accent apart from its letter, which the device's screen cannot draw. */
+function composed(text) {
+  return text?.normalize('NFC');
+}
+
 /** Sends albums to the device one at a time, in the order they were requested. */
 class TransferQueue {
   constructor({ client, convert, libraryRoot }) {
@@ -74,12 +79,12 @@ class TransferQueue {
         await this.checkSpace(file);
         await this.client.sendFile(folder, name, file);
         await fs.promises.rm(file);
-        tracks.push({ file: name, title: track.title, artist: track.artist, duration: track.duration });
+        tracks.push({ file: name, title: composed(track.title), artist: composed(track.artist), duration: track.duration });
         transfer.sent = tracks.length;
       }
       // Goes last: an album without this file is an incomplete one
       const { id, title, artist } = album;
-      await this.client.sendJson(folder, 'album.json', { id, title, artist, tracks });
+      await this.client.sendJson(folder, 'album.json', { id, title: composed(title), artist: composed(artist), tracks });
     } catch (err) {
       await this.client.deleteAlbum(folder).catch(() => {});
       throw err;

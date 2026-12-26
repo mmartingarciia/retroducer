@@ -2,20 +2,21 @@
 
 #include "App.h"
 #include "DeviceId.h"
-#include "SerialMenu.h"
 
 App app;
-SerialMenu menu(app);
 
 void setup() {
     Serial.begin(115200);
     Serial.printf("Retroducer %s\n", deviceId().c_str());
     app.begin();
-    menu.begin();
 }
 
 void loop() {
     app.update();
-    menu.update();
+    // To check on the board that memory is enough: type m in the monitor
+    if (Serial.read() == 'm') {
+        Serial.printf("Free: %lu, biggest piece: %lu, lowest so far: %lu\n", ESP.getFreeHeap(), ESP.getMaxAllocHeap(),
+                      ESP.getMinFreeHeap());
+    }
     delay(1);
 }

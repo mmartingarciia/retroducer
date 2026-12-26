@@ -43,6 +43,13 @@ public:
 
     int removeAlbum(const std::string& folder);
 
+    struct News {
+        bool isReceiving = false;
+        std::string lastAlbum;  // title of the last one that arrived whole
+    };
+    /** For the screen. Leaves `news` as it was if a request is using the card, so it never waits. */
+    void readNews(News& news);
+
 private:
     struct Incoming {
         Incoming(const Library& library, const std::string& folder, const std::string& name)
@@ -64,6 +71,7 @@ private:
     std::mutex mutex;
     bool isOpen = false;
     std::unique_ptr<Incoming> incoming;
+    std::string lastAlbum;
     // The webapp asks for the list every 2 seconds and reading it from the card is slow
     std::map<std::string, std::string> descriptions;
 };

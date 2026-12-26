@@ -11,13 +11,16 @@ public:
 
     explicit HomeNetwork(const std::string& deviceId) : ownName("Retroducer-" + deviceId) {}
 
-    void start();
+    /** Connects to the saved network. With `change`, or if there is none, it asks for a new one. */
+    void start(bool change = false);
     void stop();
 
     /** Call on every loop. */
     void update();
 
     State state() const { return current; }
+
+    const std::string& homeName() const { return credentials.network; }
 
     /** What to show on the screen during Setup. */
     const std::string& setupName() const { return ownName; }

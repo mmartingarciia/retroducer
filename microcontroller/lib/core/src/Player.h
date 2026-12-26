@@ -49,6 +49,12 @@ public:
     State state() const { return current; }
     Track track() const;
     uint32_t second() const;
+    /** "Track 3 of 8" is {3, 8}. */
+    struct Place {
+        size_t number;
+        size_t total;
+    };
+    Place place() const;
     Volume& volume() { return level; }
 
     /** Prepares a bit of sound. False if there is nothing to do for now. */

@@ -17,6 +17,7 @@ constexpr char ALBUM_INFO[] = "album.json";
 void DeviceApi::open() {
     const std::lock_guard<std::mutex> lock(mutex);
     descriptions.clear();
+    lastAlbum.clear();
     for (const Album& album : library.albums()) describe(album.folder);
     readSpace();  // the first time it counts the whole card, which takes longer than a request can wait
     isOpen = true;
@@ -87,6 +88,8 @@ int DeviceApi::finishFile(Sender sender) {
     if (file->isAlbumInfo) {
         library.refresh(file->folder);
         describe(file->folder);
+        const int position = library.find(file->folder);
+        if (position >= 0) lastAlbum = library.albums()[position].title;
     }
     return OK_CREATED;
 }
@@ -103,6 +106,11 @@ int DeviceApi::removeAlbum(const std::string& folder) {
     if (incoming && incoming->folder == folder) return BUSY;
     descriptions.erase(folder);
     return library.remove(folder) ? OK_DELETED : CARD_ERROR;
+}
+
+void DeviceApi::readNews(News& news) {
+    const std::unique_lock<std::mutex> lock(mutex, std::try_to_lock);
+    if (lock) news = {incoming != nullptr, lastAlbum};
 }
 
 void DeviceApi::describe(const std::string& folder) {
