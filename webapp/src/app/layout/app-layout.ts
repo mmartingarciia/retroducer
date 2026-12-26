@@ -5,10 +5,11 @@ import { NavLink } from '../components/nav-link';
 import { PlayerBar } from '../components/player/player-bar';
 import { SidePanel } from '../components/side-panel';
 import { Topbar } from '../components/topbar';
+import { ScrollMemory } from '../directives/scroll-memory';
 
 @Component({
   selector: 'app-layout',
-  imports: [RouterOutlet, BackgroundArt, NavLink, PlayerBar, SidePanel, Topbar],
+  imports: [RouterOutlet, BackgroundArt, NavLink, PlayerBar, ScrollMemory, SidePanel, Topbar],
   template: `
     <div class="relative isolate flex h-dvh flex-col overflow-hidden bg-mustard font-sans text-ink">
       <app-background-art class="absolute inset-0 -z-10" />
@@ -22,7 +23,10 @@ import { Topbar } from '../components/topbar';
           }
         </app-side-panel>
 
-        <main class="min-h-0 min-w-0 flex-1 overflow-y-auto rounded-t-panel [scrollbar-color:theme(colors.maroon)_transparent]">
+        <main
+          appScrollMemory
+          class="min-h-0 min-w-0 flex-1 overflow-y-auto rounded-t-panel [scrollbar-color:theme(colors.maroon)_transparent]"
+        >
           <router-outlet />
         </main>
       </div>

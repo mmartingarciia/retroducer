@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Album } from '../types/album';
 import type { LibraryResponse } from '../types/library';
 import type { Track } from '../types/track';
+import { groupByArtist } from '../utils/group-by-artist';
 
 /** Biblioteca de FLAC que sirve el backend local. */
 @Injectable({ providedIn: 'root' })
@@ -11,13 +12,14 @@ export class LocalAudioService {
   private readonly apiBase = `http://${location.hostname}:3000`;
   private readonly http = inject(HttpClient);
 
-  private readonly library = signal<LibraryResponse>({ albums: [], tracks: [] });
+  private readonly library = signal<Album[]>([]);
   private requested = false;
 
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly albums = computed(() => this.library().albums);
-  readonly tracks = computed(() => this.library().tracks);
+  readonly albums = this.library.asReadonly();
+  readonly tracks = computed(() => this.library().flatMap((album) => album.tracks));
+  readonly artists = computed(() => groupByArtist(this.library()));
 
   /** Pide la biblioteca una sola vez; con force la vuelve a pedir. */
   load(force = false) {
@@ -28,11 +30,8 @@ export class LocalAudioService {
     this.error.set(null);
 
     this.http.get<LibraryResponse>(`${this.apiBase}/api/library`).subscribe({
-      next: ({ albums, tracks }) => {
-        this.library.set({
-          albums: albums.map((album) => this.withAlbumUrls(album)),
-          tracks: tracks.map((track) => this.withTrackUrls(track)),
-        });
+      next: ({ albums }) => {
+        this.library.set(albums.map((album) => this.withAlbumUrls(album)));
         this.loading.set(false);
       },
       error: () => {
@@ -47,7 +46,10 @@ export class LocalAudioService {
     return {
       ...album,
       cover: this.coverUrl(album.cover),
-      tracks: album.tracks.map((track) => this.withTrackUrls(track)),
+      tracks: album.tracks.map((track) => ({
+        ...this.withTrackUrls(track),
+        albumArtist: album.artist,
+      })),
     };
   }
 

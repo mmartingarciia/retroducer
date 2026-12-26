@@ -16,7 +16,12 @@ import { formatTime } from '../utils/format-time';
       <span class="w-7 shrink-0 text-right tabular-nums" [class.text-muted]="!active()">
         {{ position() }}
       </span>
-      <span class="min-w-0 flex-1 truncate text-lg font-semibold">{{ track().title }}</span>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-lg font-semibold">{{ track().title }}</span>
+        @if (subtitle(); as subtitle) {
+          <span class="block truncate text-muted">{{ subtitle }}</span>
+        }
+      </span>
       @if (showArtist()) {
         <span class="hidden max-w-[40%] truncate text-muted md:block">{{ track().artist }}</span>
       }
@@ -27,6 +32,7 @@ import { formatTime } from '../utils/format-time';
 export class TrackRow {
   readonly track = input.required<Track>();
   readonly position = input.required<number>();
+  readonly subtitle = input<string | null>(null);
   readonly active = input(false);
   readonly showArtist = input(true);
 
