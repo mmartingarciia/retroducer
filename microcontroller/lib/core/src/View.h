@@ -19,6 +19,9 @@ struct View {
     /** Title of the list or message, or the album that is playing. */
     std::string heading;
 
+    /** Bars of the battery next to the heading, from 0 to 4, or -1 to leave it out. */
+    int battery = -1;
+
     // List: only the rows that fit. Message: each text is the name of its detail
     std::vector<Row> rows;
     size_t selected = 0;  // within rows
@@ -42,7 +45,7 @@ struct View {
 private:
     auto fields() const {
         return std::tie(kind, heading, rows, selected, first, total, hint, title, artist, place, status, second, seconds,
-                        volume, notice);
+                        volume, notice, battery);
     }
 
 public:

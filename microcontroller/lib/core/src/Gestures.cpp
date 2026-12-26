@@ -38,3 +38,8 @@ Gesture Gestures::finishClicks() {
     if (count == 1) return Gesture::Click;
     return count == 2 ? Gesture::DoubleClick : Gesture::TripleClick;
 }
+
+void Gestures::ignorePress() {
+    lastReading = isDown = true;
+    heldAs = Gesture::LongHold;
+}

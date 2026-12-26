@@ -4,6 +4,7 @@
 #include <mutex>
 
 #include "AudioBuffer.h"
+#include "Bookmark.h"
 #include "FlacFile.h"
 #include "Library.h"
 #include "Playlist.h"
@@ -31,6 +32,14 @@ public:
     void playAlbum(const Album& album, int start = 0);
     /** All the music on the card, mixed. */
     void playEverything();
+
+    /** Where it is now, to go back with resume(). Empty if nothing is chosen. */
+    Bookmark bookmark() const;
+    /**
+     * Goes back to that track, paused. If the track is gone, to the first one of its album; false if
+     * the album is gone too. All mixed, the rest gets a new order.
+     */
+    bool resume(const Bookmark& bookmark);
 
     void play();
     void pause();
@@ -63,6 +72,8 @@ public:
     void render(AudioFrame* target, size_t count);
 
 private:
+    void fillPlaylist(const Album* album);
+    void setQueue(bool shuffled, int start);
     void load(bool shuffled, int start);
     void start();
     void openCurrent();

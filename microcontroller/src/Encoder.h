@@ -13,6 +13,7 @@ public:
     /** Call on every loop. */
     Gesture readGesture();
 
+    void ignorePress() { gestures.ignorePress(); }
     void setMaxClicks(uint8_t max) { gestures.setMaxClicks(max); }
 
 private:

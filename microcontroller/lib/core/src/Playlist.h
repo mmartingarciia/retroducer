@@ -14,6 +14,9 @@ public:
 
     size_t size() const { return trackCount; }
 
+    /** Position of that track. If it is not there, `isExact` is false and it is the first one of its album. */
+    size_t find(const Library& library, const std::string& folder, const std::string& file, bool& isExact);
+
     /** Call it if the files may have changed. */
     void reread() { openPart = nullptr; }
 

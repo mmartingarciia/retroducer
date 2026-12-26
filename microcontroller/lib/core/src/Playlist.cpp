@@ -27,3 +27,19 @@ bool Playlist::read(const Library& library, size_t position, Track& track) {
     openPart = nullptr;  // so it tries again if the album comes back
     return false;
 }
+
+size_t Playlist::find(const Library& library, const std::string& folder, const std::string& file, bool& isExact) {
+    isExact = false;
+    for (const Part& part : parts) {
+        if (part.folder != folder) continue;
+        const TrackList tracks(library, folder);
+        Track track;
+        for (size_t i = 0; i < tracks.size(); i++) {
+            if (!tracks.read(i, track) || track.file() != file) continue;
+            isExact = true;
+            return part.first + i;
+        }
+        return part.first;
+    }
+    return 0;
+}

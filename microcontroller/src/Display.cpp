@@ -80,8 +80,12 @@ bool Display::update(bool canSleep) {
     }
     if (!canSleep) touchedAt = millis();
     if (millis() - touchedAt < SLEEP_AFTER_MS) return false;
+    turnOff();
+    return true;
+}
+
+void Display::turnOff() {
     panel->setBrightness(0);
     panel->sleep();
     on = isLit = false;
-    return true;
 }

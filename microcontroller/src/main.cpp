@@ -2,13 +2,15 @@
 
 #include "App.h"
 #include "DeviceId.h"
+#include "Power.h"
 
 App app;
 
 void setup() {
+    const bool isPressed = Power::begin();
     Serial.begin(115200);
     Serial.printf("Retroducer %s\n", deviceId().c_str());
-    app.begin();
+    app.begin(isPressed);
 }
 
 void loop() {

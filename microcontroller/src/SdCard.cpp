@@ -17,6 +17,8 @@ bool SdCard::begin() {
     return SD.begin(Pins::SD_CS, bus, SPEED_HZ, ROOT) && SD.cardType() != CARD_NONE;
 }
 
+void SdCard::end() { SD.end(); }
+
 DeviceApi::Space SdCard::space() {
     const uint64_t total = SD.totalBytes();
     return {total - SD.usedBytes(), total};

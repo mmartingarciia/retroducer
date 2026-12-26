@@ -4,7 +4,6 @@
 
 /**
  * Wiring of the LilyGO T-Display.
- * The board already uses 14 and 34 for the battery, and the pins of its own screen.
  * 0, 2, 12 and 15 decide how the chip boots, so nothing is connected to them.
  */
 namespace Pins {
@@ -18,6 +17,8 @@ constexpr uint8_t ENCODER_B = 22;
 constexpr uint8_t ENCODER_BUTTON = 32;  // one of the few that can wake the chip up
 
 // Already wired on the board
+constexpr uint8_t BATTERY = 34;
+constexpr uint8_t BATTERY_ENABLE = 14;
 constexpr uint8_t SCREEN_MOSI = 19;
 constexpr uint8_t SCREEN_SCK = 18;
 constexpr uint8_t SCREEN_CS = 5;

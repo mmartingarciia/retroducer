@@ -7,5 +7,6 @@ namespace SdCard {
 constexpr char ROOT[] = "/sd";
 
 bool begin();
+void end();
 DeviceApi::Space space();
 }  // namespace SdCard

@@ -8,10 +8,7 @@ void PlayingScreen::showVolume(uint32_t nowMs) {
 void PlayingScreen::show(View& view, uint32_t nowMs) {
     const Track track = player.track();
     if (track.path != path) {
-        // The track only knows its folder: .../music/<folder>/001.flac
-        const size_t end = track.path.rfind('/');
-        const size_t start = end == std::string::npos || !end ? std::string::npos : track.path.rfind('/', end - 1);
-        const int position = start == std::string::npos ? -1 : library.find(track.path.substr(start + 1, end - start - 1));
+        const int position = library.find(track.folder());
         album = position < 0 ? "" : library.albums()[position].title;
         path = track.path;
     }

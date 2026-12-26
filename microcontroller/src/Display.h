@@ -17,6 +17,7 @@ public:
 
     /** Something happened: turns on, and starts counting again. */
     void wake();
+    void turnOff();
     bool isOn() const { return on; }
 
     /** Call on every loop. True once, when it turns off. */

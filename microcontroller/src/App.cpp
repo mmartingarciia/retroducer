@@ -20,6 +20,9 @@ constexpr uint32_t VIEW_EVERY_MS = 50;
 constexpr uint32_t SHOW_NOTICE_MS = 3000;
 constexpr uint32_t NEWS_STAY_MS = 2000;  // between one file and the next it is still receiving
 
+constexpr uint32_t SHOW_GOODBYE_MS = 1000;
+constexpr uint32_t TURN_OFF_AFTER_MS = 10 * 60 * 1000;
+
 uint32_t randomBelow(uint32_t n) { return esp_random() % n; }
 }  // namespace
 
@@ -30,6 +33,7 @@ App::App()
       player(library, BUFFER_FRAMES, randomBelow),
       headphones(render),
       savedVolume(player.volume()),
+      savedPlace(player),
       api(library, deviceId(), SdCard::space),
       server(api),
       network(deviceId()),
@@ -38,14 +42,18 @@ App::App()
     instance = this;
 }
 
-void App::begin() {
+void App::begin(bool isPressed) {
     if (!display.begin()) Serial.println("The screen did not start");
     encoder.begin();
+    if (isPressed) encoder.ignorePress();
     savedVolume.begin();
     hasCard = SdCard::begin();
     if (!hasCard) notify("No encuentro la tarjeta");
     library.load();
-    menu.open(Menu::Page::Main);
+    const Bookmark bookmark = SavedPlace::read();
+    if (player.resume(bookmark)) menu.open(Menu::Page::Playing);
+    else menu.open(bookmark.isEmpty() || !hasCard ? Menu::Page::Main : Menu::Page::Albums);
+    usedAt = millis();
     xTaskCreatePinnedToCore(soundTask, "sound", SOUND_STACK, this, SOUND_PRIORITY, nullptr, SOUND_CORE);
     startBluetooth();
 }
@@ -57,6 +65,8 @@ void App::update() {
     joinSoundAndHeadphones();
     updateNetwork();
     savedVolume.update();
+    savedPlace.update();
+    updatePower();
     updateScreen();
 }
 
@@ -68,6 +78,8 @@ void App::readControls() {
     const int turn = encoder.readTurn();
     const Gesture gesture = encoder.readGesture();
     const Headphones::Button button = headphones.readButton();
+    if (gesture == Gesture::LongHold) turnOff("Apagando…");
+    if (turn || gesture != Gesture::None || button != Headphones::Button::None) usedAt = millis();
     if (pending != Menu::Action::None) return;
 
     if (turn || gesture != Gesture::None) {
@@ -241,10 +253,55 @@ void App::updateNetwork() {
     display.wake();
 }
 
+// ---- Power
+
+void App::updatePower() {
+    power.update();
+    const Battery& battery = power.battery();
+    if (battery.isEmpty()) turnOff("Sin batería");
+    if (battery.isLow() && !hasWarnedBattery) notify("Queda poca batería");
+    hasWarnedBattery = battery.isLow();
+
+    const bool isReceiving = newsAt && millis() - newsAt < NEWS_STAY_MS;
+    const Player::State state = player.state();
+    if (state == Player::State::Playing || state == Player::State::Waiting || isReceiving) usedAt = millis();
+    if (millis() - usedAt >= TURN_OFF_AFTER_MS) turnOff("Apagando…");
+}
+
+void App::turnOff(const std::string& message) {
+    player.pause();
+    savedPlace.save();
+    savedVolume.save();
+
+    View goodbye;
+    goodbye.kind = View::Kind::Message;
+    goodbye.heading = "Retroducer";
+    goodbye.rows = {{"", message}};
+    display.wake();
+    display.show(goodbye);
+    for (display.update(false); !display.isDone(); display.update(false)) delay(1);
+    display.update(false);  // turns the light on
+    const uint32_t shownAt = millis();
+
+    server.end();
+    network.stop();
+    player.closeCard();
+    headphones.end();
+    SdCard::end();
+    while (millis() - shownAt < SHOW_GOODBYE_MS) delay(10);
+    display.turnOff();
+    Power::turnOff();
+}
+
 // ---- Screen
 
 void App::updateScreen() {
     if (!viewedAt || millis() - viewedAt >= VIEW_EVERY_MS) {
+        if (network.state() == HomeNetwork::State::Connected) {
+            api.readNews(news);
+            if (news.isReceiving) newsAt = millis() | 1;
+        }
+        menu.setBattery(power.battery().level());
         menu.setHasMusic(player.state() != Player::State::Stopped);
         if (menu.page() == Menu::Page::Headphones) {
             offered = headphones.found();
@@ -296,8 +353,6 @@ void App::showReceiving(View& view) {
                 break;
             case HomeNetwork::State::Connected:
                 screen.phase = Phase::Ready;
-                api.readNews(news);
-                if (news.isReceiving) newsAt = millis() | 1;
                 screen.isReceiving = newsAt && millis() - newsAt < NEWS_STAY_MS;
                 screen.lastAlbum = news.lastAlbum;
                 break;

@@ -67,6 +67,17 @@ void holding_longer_gives_both() {
     finger.expect({Gesture::Hold, Gesture::LongHold});
 }
 
+void the_press_that_turned_it_on_does_nothing() {
+    Finger finger;
+    finger.gestures.ignorePress();
+    finger.keep(true, 5000);
+    finger.keep(false, 500);
+    finger.expect({});
+    finger.click();
+    finger.keep(false, 500);
+    finger.expect({Gesture::Click});
+}
+
 void ignores_bounces() {
     Finger finger;
     for (int i = 0; i < 5; i++) {
@@ -113,6 +124,7 @@ int main() {
     RUN_TEST(in_lists_every_click_is_immediate);
     RUN_TEST(holding_is_not_a_click);
     RUN_TEST(holding_longer_gives_both);
+    RUN_TEST(the_press_that_turned_it_on_does_nothing);
     RUN_TEST(ignores_bounces);
     RUN_TEST(survives_the_clock_starting_over);
     RUN_TEST(turns_both_ways);

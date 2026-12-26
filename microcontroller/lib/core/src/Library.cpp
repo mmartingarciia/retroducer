@@ -191,3 +191,14 @@ bool TrackList::read(size_t index, Track& track) const {
     track.seconds = info["duration"] | 0.0;
     return true;
 }
+
+std::string Track::folder() const {
+    const size_t end = path.rfind('/');
+    if (end == std::string::npos || !end) return "";
+    const size_t start = path.rfind('/', end - 1);
+    return start == std::string::npos ? "" : path.substr(start + 1, end - start - 1);
+}
+
+std::string Track::file() const {
+    return path.substr(path.rfind('/') + 1);
+}

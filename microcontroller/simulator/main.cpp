@@ -1,5 +1,6 @@
 // The device in a window: the same menu, screens and player, with the computer's sound as the headphones.
 // Reads the card of backend/device/simulator.js, so it has the albums that were sent to it from the webapp.
+#include <Battery.h>
 #include <Gestures.h>
 #include <Library.h>
 #include <Menu.h>
@@ -44,6 +45,8 @@ private:
     void act(Menu::Action action, uint32_t now);
     void updateHeadphones(uint32_t now);
     View view(uint32_t now);
+    void turnOn(uint32_t now);
+    void turnOff();
     void draw(SDL_Renderer* renderer, SDL_Texture* texture);
     void notify(const std::string& text, uint32_t now) {
         notice = text;
@@ -57,6 +60,12 @@ private:
     lgfx::LGFX_Sprite screen;
     Painter painter;
     Gestures gestures;
+
+    bool isOff = false;
+    std::string saved;  // what the device keeps when it is off
+    uint32_t pressedSince = 0;
+    bool wasReleased = false;
+    int battery = Battery::MAX;
 
     std::atomic<bool> isOpen{true};
     int turn = 0;
@@ -101,7 +110,23 @@ void Simulator::run() {
     while (isOpen) {
         const uint32_t now = SDL_GetTicks() + 1;
         readEvents();
+        if (isOff) {
+            // Holding for a second turns it on, once the press that turned it off is released
+            if (!isPressed) {
+                pressedSince = now;
+                wasReleased = true;
+            }
+            if (wasReleased && now - pressedSince >= Gestures::HOLD_MS) turnOn(now);
+            turn = 0;
+            draw(renderer, texture);
+            SDL_Delay(10);
+            continue;
+        }
         const Gesture gesture = gestures.update(isPressed, now);
+        if (gesture == Gesture::LongHold) {
+            turnOff();
+            continue;
+        }
         if (turn || gesture != Gesture::None) {
             touchedAt = now;
             useWheel(gesture, now);
@@ -138,6 +163,10 @@ void Simulator::readEvents() {
         if (key == SDLK_SPACE || key == SDLK_RETURN) isPressed = isDown;
         if (isDown && (key == SDLK_DOWN || key == SDLK_RIGHT)) turn++;
         if (isDown && (key == SDLK_UP || key == SDLK_LEFT)) turn--;
+        if (isDown && key == SDLK_b && !event.key.repeat) {
+            battery = battery ? battery - 1 : Battery::MAX;
+            if (!battery) notify("Queda poca batería", SDL_GetTicks());
+        }
         if (isDown && key == SDLK_h && !event.key.repeat) areHeadphonesNear = !areHeadphonesNear;
     }
 }
@@ -198,6 +227,25 @@ void Simulator::act(Menu::Action action, uint32_t now) {
     }
 }
 
+void Simulator::turnOff() {
+    player.pause();
+    saved = player.bookmark().text();
+    receiving = {};
+    wasReleased = false;
+    isOff = isDark = true;
+}
+
+void Simulator::turnOn(uint32_t now) {
+    isOff = isDark = false;
+    touchedAt = now;
+    gestures.ignorePress();
+    library.load();
+    player.reopenCard();
+    const Bookmark bookmark = Bookmark::parse(saved);
+    if (player.resume(bookmark)) menu.open(Menu::Page::Playing);
+    else menu.open(bookmark.isEmpty() ? Menu::Page::Main : Menu::Page::Albums);
+}
+
 void Simulator::updateHeadphones(uint32_t now) {
     if (!areHeadphonesNear && !connectedTo.empty()) {
         connectedTo.clear();
@@ -228,6 +276,7 @@ void Simulator::updateHeadphones(uint32_t now) {
 }
 
 View Simulator::view(uint32_t now) {
+    menu.setBattery(battery);
     menu.setHasMusic(player.state() != Player::State::Stopped);
     View view;
     if (menu.page() == Menu::Page::Playing) playing.show(view, now);
@@ -260,7 +309,7 @@ int main(int argc, char** argv) {
     const auto program = std::filesystem::absolute(argv[0]).parent_path();
     const std::string card = argc > 1 ? argv[1] : (program / "../../../../backend/device/simulated-sd").lexically_normal().string();
     std::printf("Música: %s\n", card.c_str());
-    std::puts("Rueda o flechas: girar   Clic o espacio: apretar (mantener 1 s: menú)   H: alejar los auriculares");
+    std::puts("Rueda o flechas: girar   Clic o espacio: apretar (mantener 1 s: menú o prender; 3 s: apagar)   H: alejar los auriculares   B: gastar la batería");
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
         std::printf("SDL no arrancó: %s\n", SDL_GetError());
         return 1;

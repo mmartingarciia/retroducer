@@ -21,9 +21,14 @@ void SavedVolume::update() {
         seen = now;
         seenAt = millis();
     } else if (now != saved && millis() - seenAt >= STILL_MS) {
-        Preferences storage;
-        storage.begin(STORAGE, false);
-        storage.putUChar(KEY, now);
-        saved = now;
+        save();
     }
+}
+
+void SavedVolume::save() {
+    if (volume.get() == saved) return;
+    saved = volume.get();
+    Preferences storage;
+    storage.begin(STORAGE, false);
+    storage.putUChar(KEY, saved);
 }

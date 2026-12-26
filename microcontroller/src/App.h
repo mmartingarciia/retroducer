@@ -11,6 +11,8 @@
 #include "Encoder.h"
 #include "Headphones.h"
 #include "HomeNetwork.h"
+#include "Power.h"
+#include "SavedPlace.h"
 #include "SavedVolume.h"
 
 /** Joins the parts: decides what each gesture does and that WiFi and music are never on at once. */
@@ -18,7 +20,8 @@ class App {
 public:
     App();
 
-    void begin();
+    /** `isPressed`: the wheel is still held from turning the device on. */
+    void begin(bool isPressed);
     void update();
 
 private:
@@ -42,6 +45,10 @@ private:
     void stopReceiving();
     void updateNetwork();
 
+    // Power
+    void updatePower();
+    [[noreturn]] void turnOff(const std::string& message);
+
     // Screen
     void updateScreen();
     void notify(const std::string& text);
@@ -56,6 +63,8 @@ private:
     Headphones headphones;
     Encoder encoder;
     SavedVolume savedVolume;
+    SavedPlace savedPlace;
+    Power power;
     DeviceApi api;
     DeviceServer server;
     HomeNetwork network;
@@ -75,6 +84,9 @@ private:
     HomeNetwork::State lastNetwork = HomeNetwork::State::Off;
     DeviceApi::News news;
     uint32_t newsAt = 0;
+
+    uint32_t usedAt = 0;  // the last time there was a reason to stay on
+    bool hasWarnedBattery = false;
 
     uint32_t viewedAt = 0;
     std::string notice;

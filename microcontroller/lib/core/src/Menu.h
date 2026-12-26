@@ -37,6 +37,8 @@ public:
     /** Without music there is nothing to go back to from the main page. */
     void setHasMusic(bool value) { hasMusic = value; }
 
+    void setBattery(int level) { battery = level; }
+
     struct HeadphoneList {
         std::vector<std::string> names;
         bool isSearching = false;
@@ -64,6 +66,7 @@ private:
     const Library& library;
     Page current = Page::Main;
     bool hasMusic = false;
+    int battery = -1;
     std::array<size_t, PAGES> positions{};
     HeadphoneList found;
 

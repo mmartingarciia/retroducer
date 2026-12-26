@@ -16,6 +16,10 @@ struct Track {
     std::string title;
     std::string artist;
     uint32_t seconds;
+
+    /** The path is .../music/<folder>/<file> */
+    std::string folder() const;
+    std::string file() const;
 };
 
 /**

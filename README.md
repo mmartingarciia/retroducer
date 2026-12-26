@@ -94,8 +94,11 @@ Lee la microSD, recibe álbumes por WiFi, manda la música a los auriculares y t
 | Un clic | Play o pausa | Elegir |
 | Dos o tres clics | Tema siguiente o anterior | |
 | Mantener un segundo | Abrir el menú | Volver |
+| Mantener tres segundos | Apagar | Apagar |
 
 La pantalla se apaga a los 15 segundos. Girar o apretar la prende y además hace lo suyo.
+
+Para prenderlo, mantené apretada la perilla un segundo. Retoma en pausa el mismo tema, donde quedó. Se apaga solo después de 10 minutos en pausa, en el menú o esperando música por WiFi, y también cuando se acaba la batería.
 
 Para recibir música, elegí *Recibir música*. La primera vez el aparato crea su propia red: conectate con el celular, con la contraseña que muestra la pantalla, y elegí el WiFi de tu casa. Después aparece en `http://retroducer.local`, que es el `DEVICE_URL` para usarlo.
 
@@ -108,7 +111,7 @@ pio run -e simulator -t exec
 
 Abre la pantalla en una ventana, con el mismo menú y reproductor que el aparato, y suena por la compu. Necesita SDL2. La música es la que mandaste desde la web al ESP simulado; los auriculares y el WiFi son de mentira.
 
-La rueda del mouse o las flechas giran la perilla, el clic o la barra espaciadora la aprietan y la H aleja o acerca los auriculares.
+La rueda del mouse o las flechas giran la perilla, el clic o la barra espaciadora la aprietan la H aleja o acerca los auriculares y la B gasta la batería.
 
 #### Compilar y probar
 

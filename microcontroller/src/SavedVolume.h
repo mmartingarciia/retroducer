@@ -12,6 +12,7 @@ public:
     void begin();
     /** Call on every loop. Waits until the wheel is still, since the memory wears out with each write. */
     void update();
+    void save();
 
 private:
     Volume& volume;

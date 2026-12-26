@@ -105,6 +105,7 @@ void Painter::paint(uint32_t nowMs) {
 
 void Painter::drawList() {
     text(heading, shown.heading, {MARGIN, INSIDE}, 19, MAROON);
+    if (shown.battery >= 0) drawBattery();
     if (shown.rows.empty()) {
         text(regular, shown.hint, {MARGIN, INSIDE}, 82, MUTED, Align::Center);
         return;
@@ -167,6 +168,19 @@ void Painter::drawNotice() {
     constexpr int HEIGHT_OF_NOTICE = 38;
     rectangle(0, HEIGHT - HEIGHT_OF_NOTICE, WIDTH, HEIGHT_OF_NOTICE, TERRACOTTA);
     text(regular, shown.notice, {8, WIDTH - 16}, HEIGHT - 13, CREAM, Align::Center);
+}
+
+void Painter::drawBattery() {
+    constexpr int BARS = 4, BAR = 4, GAP = 1, TOP = 7, TALL = 13;
+    constexpr int LONG = BARS * (BAR + GAP) + GAP + 4;
+    const int left = WIDTH - MARGIN - LONG - 2;
+    const uint32_t color = shown.battery ? MAROON : TERRACOTTA;
+    rectangle(left, TOP, LONG, TALL, color, 3);
+    rectangle(left + LONG, TOP + 4, 2, TALL - 8, color);
+    rectangle(left + 2, TOP + 2, LONG - 4, TALL - 4, CREAM);
+    for (int i = 0; i < std::min(shown.battery, BARS); i++) {
+        rectangle(left + 3 + i * (BAR + GAP), TOP + 3, BAR, TALL - 6, color);
+    }
 }
 
 void Painter::drawBar(int y, uint32_t part, uint32_t whole) {

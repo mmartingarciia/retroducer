@@ -18,6 +18,9 @@ public:
     /** With 1 (lists) the click is immediate. With 3 (player) it has to wait for the next one. */
     void setMaxClicks(uint8_t max) { maxClicks = max; }
 
+    /** The press going on now does nothing: it was the one that turned the device on. */
+    void ignorePress();
+
     Gesture update(bool pressed, uint32_t nowMs);
 
 private:

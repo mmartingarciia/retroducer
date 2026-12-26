@@ -9,23 +9,55 @@ using Lock = std::lock_guard<std::mutex>;
 
 void Player::playAlbum(const Album& album, int start) {
     const Lock lock(mutex);
-    playlist.clear();
-    playlist.add(album);
+    fillPlaylist(&album);
     load(false, start);
 }
 
 void Player::playEverything() {
     const Lock lock(mutex);
-    playlist.clear();
-    for (const Album& album : library.albums()) playlist.add(album);
+    fillPlaylist(nullptr);
     load(true, Queue::NONE);
 }
 
-void Player::load(bool shuffled, int start) {
+/** With one album, or with all of them. */
+void Player::fillPlaylist(const Album* album) {
+    playlist.clear();
+    if (album) return playlist.add(*album);
+    for (const Album& each : library.albums()) playlist.add(each);
+}
+
+void Player::setQueue(bool shuffled, int start) {
     if (queue.isShuffled() != shuffled) queue.toggleShuffle();
     queue.load(playlist.size(), start);
+}
+
+void Player::load(bool shuffled, int start) {
+    setQueue(shuffled, start);
     changeTrack();
     this->start();
+}
+
+Bookmark Player::bookmark() const {
+    const Lock lock(mutex);
+    if (current == State::Stopped) return {};
+    // It skips what was prepared but not heard, less than 0.2 seconds
+    return {playing.folder(), playing.file(), queue.isShuffled(), file.isOpen() ? file.place() : resumeAt};
+}
+
+bool Player::resume(const Bookmark& bookmark) {
+    const int album = library.find(bookmark.folder);
+    if (album < 0) return false;
+    const Lock lock(mutex);
+    fillPlaylist(bookmark.isShuffled ? nullptr : &library.albums()[album]);
+    bool isExact;
+    setQueue(bookmark.isShuffled, playlist.find(library, bookmark.folder, bookmark.file, isExact));
+    buffer.clear();
+    file.close();
+    isFinished = false;
+    resumeAt = isExact ? bookmark.place : FlacFile::Place();
+    current = State::Stopped;
+    openCurrent();
+    return current != State::Stopped;
 }
 
 void Player::play() {

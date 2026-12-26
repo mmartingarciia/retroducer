@@ -210,6 +210,76 @@ void the_album_can_change_while_receiving() {
     TEST_ASSERT_TRUE(device.player.state() == State::Stopped);
 }
 
+/** Turns off after a while and on again, with whatever `meanwhile` does to the card. */
+static std::string leaveAt(const std::function<void(Player&, const Library&)>& start, size_t frames) {
+    Device device;
+    start(device.player, device.library);
+    device.listen(frames);
+    device.player.closeCard();
+    return device.player.bookmark().text();
+}
+
+static void playFirst(Player& player, const Library& library) { player.playAlbum(library.albums()[0], 1); }
+
+void goes_on_after_turning_off() {
+    writeAlbum(1, {3000, 30000, 2000});
+    const std::string saved = leaveAt(playFirst, 9000);
+    Device device;
+    TEST_ASSERT_TRUE(device.player.resume(Bookmark::parse(saved)));
+    TEST_ASSERT_TRUE(device.player.state() == State::Paused);
+    TEST_ASSERT_EQUAL(2, device.player.place().number);
+    device.player.play();
+    const auto heard = device.listen();
+    TEST_ASSERT_EQUAL(12, heard[0].left);
+    const int start = heard[0].right;
+    TEST_ASSERT_TRUE(start >= 9000 && start <= 9000 + 4096);
+    TEST_ASSERT_EQUAL(30000 - start + 2000, heard.size());
+}
+
+void goes_on_with_what_is_left_on_the_card() {
+    writeAlbum(1, {3000, 30000});
+    writeAlbum(2, {3000});
+    const std::string saved = leaveAt(playFirst, 9000);
+    writeAlbum(1, {500});  // sent again with fewer tracks
+    {
+        Device device;
+        TEST_ASSERT_TRUE(device.player.resume(Bookmark::parse(saved)));
+        device.player.play();
+        const auto heard = device.listen();
+        TEST_ASSERT_EQUAL(500, heard.size());
+        TEST_ASSERT_EQUAL(11, heard[0].left);
+    }
+    fs::remove_all(root / "music" / "a1");
+    Device device;
+    TEST_ASSERT_FALSE(device.player.resume(Bookmark::parse(saved)));
+    TEST_ASSERT_TRUE(device.player.state() == State::Stopped);
+}
+
+void goes_on_mixing_everything() {
+    writeAlbum(1, {3000, 3000});
+    writeAlbum(2, {3000, 9000});
+    writeAlbum(3, {3000});
+    const std::string saved = leaveAt([](Player& player, const Library&) { player.playEverything(); }, 1000);
+    Device device;
+    const Bookmark bookmark = Bookmark::parse(saved);
+    TEST_ASSERT_TRUE(bookmark.isShuffled);
+    TEST_ASSERT_TRUE(device.player.resume(bookmark));
+    TEST_ASSERT_EQUAL_STRING(bookmark.file.c_str(), device.player.track().file().c_str());
+    TEST_ASSERT_EQUAL(1, device.player.place().number);
+    TEST_ASSERT_EQUAL(5, device.player.place().total);
+}
+
+void a_bad_bookmark_is_empty() {
+    for (const char* text : {"", "x", "1 2 3", "0 1 2 3 ", "0 1 2 3 folder", "a b c d e/f"}) {
+        TEST_ASSERT_TRUE(Bookmark::parse(text).isEmpty());
+    }
+    Device device;
+    TEST_ASSERT_TRUE(device.player.bookmark().text().empty());
+    TEST_ASSERT_FALSE(device.player.resume(Bookmark()));
+    const Bookmark spaces = Bookmark::parse("1 20 30 40 my folder/1.flac");
+    TEST_ASSERT_EQUAL_STRING("1 20 30 40 my folder/1.flac", spaces.text().c_str());
+}
+
 void mixes_all_the_music() {
     writeAlbum(1, {300, 300});
     writeAlbum(2, {300});
@@ -325,6 +395,10 @@ int main() {
     RUN_TEST(waits_for_the_headphones);
     RUN_TEST(receiving_music_does_not_lose_the_place);
     RUN_TEST(the_album_can_change_while_receiving);
+    RUN_TEST(goes_on_after_turning_off);
+    RUN_TEST(goes_on_with_what_is_left_on_the_card);
+    RUN_TEST(goes_on_mixing_everything);
+    RUN_TEST(a_bad_bookmark_is_empty);
     RUN_TEST(mixes_all_the_music);
     RUN_TEST(skips_what_it_cannot_read);
     RUN_TEST(survives_damaged_and_cut_files);

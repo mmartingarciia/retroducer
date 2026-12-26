@@ -45,6 +45,7 @@ private:
     void drawPlaying();
     void drawMessage();
     void drawNotice();
+    void drawBattery();
     void drawBar(int y, uint32_t part, uint32_t whole);
 
     void rectangle(int x, int y, int width, int height, uint32_t color, int radius = 0);

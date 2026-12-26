@@ -146,7 +146,7 @@ void Menu::show(View& view) const {
     view.selected = selected(current) - first;
     view.total = size();
     switch (current) {
-        case Page::Main: view.heading = "Retroducer"; break;
+        case Page::Main: view.heading = "Retroducer"; view.battery = battery; break;
         case Page::Albums:
             view.heading = "Álbumes";
             view.hint = "Todavía no hay música";
