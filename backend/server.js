@@ -3,99 +3,15 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const mm = require('music-metadata');
+const { LIBRARY_ROOT, getAlbums, getTracks } = require('./library');
+const deviceRoutes = require('./device/routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// --- CONFIGURATION ---
-// The root folder where your FLAC files live.
-// Sub-folders are treated as Albums.
-// Override with the LIBRARY_ROOT environment variable.
-const LIBRARY_ROOT = process.env.LIBRARY_ROOT || 'D:\\retroducer';
-
 app.use(cors());
 app.use(express.json());
-
-// ─────────────────────────────────────────────
-// HELPER: recursively find all .flac files
-// ─────────────────────────────────────────────
-function findFlacFiles(dir) {
-  let results = [];
-  if (!fs.existsSync(dir)) return results;
-
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      results = results.concat(findFlacFiles(fullPath));
-    } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.flac')) {
-      results.push(fullPath);
-    }
-  }
-  return results;
-}
-
-// ─────────────────────────────────────────────
-// HELPER: extract metadata from a single file
-// ─────────────────────────────────────────────
-async function getTrackMetadata(filePath) {
-  try {
-    const meta = await mm.parseFile(filePath, { skipCovers: false });
-    const { common, format } = meta;
-
-    // Relative path from LIBRARY_ROOT for the audio endpoint
-    const relativePath = path.relative(LIBRARY_ROOT, filePath);
-    const id = Buffer.from(filePath).toString('base64url');
-
-    return {
-      id, // unique, stable ID
-      filename: relativePath,                          // e.g. "Tame Impala/Currents/01 - Let It Happen.flac"
-      title: common.title || path.basename(filePath, '.flac'),
-      artist: common.artist || common.albumartist || 'Unknown Artist',
-      composer: common.composer?.[0] || null,
-      genre: common.genre?.[0] || null,
-      album: path.basename(path.dirname(filePath)),
-      year: common.year || null,
-      trackNumber: common.track?.no || null,
-      duration: format.duration ? Math.round(format.duration) : null, // seconds
-      cover: common.picture?.length ? `/api/cover/${id}` : null, // relative to this server
-    };
-  } catch (err) {
-    console.warn(`  ⚠ Could not read metadata for: ${filePath}`, err.message);
-    const relativePath = path.relative(LIBRARY_ROOT, filePath);
-    return {
-      id: Buffer.from(filePath).toString('base64url'),
-      filename: relativePath,
-      title: path.basename(filePath, '.flac'),
-      artist: 'Unknown Artist',
-      composer: null,
-      genre: null,
-      album: path.basename(path.dirname(filePath)),
-      year: null,
-      trackNumber: null,
-      duration: null,
-      cover: null,
-    };
-  }
-}
-
-// Natural order: "2" goes before "10"
-const byName = (a, b) => a.localeCompare(b, undefined, { numeric: true });
-
-// Classical albums are listed by composer, the rest by artist
-function albumArtist(track) {
-  const isClassical = /classical|string quartet/i.test(track.genre || '');
-  return (isClassical && track.composer) || track.artist;
-}
-
-// Track numbers are only useful if every track in the folder has one
-function sortAlbumTracks(tracks) {
-  const numbered = tracks.every((t) => t.trackNumber);
-  tracks.sort(
-    (a, b) =>
-      (numbered ? a.trackNumber - b.trackNumber : 0) || byName(a.filename, b.filename)
-  );
-}
+app.use('/api/device', deviceRoutes);
 
 // ─────────────────────────────────────────────
 // GET /api/library
@@ -103,40 +19,7 @@ function sortAlbumTracks(tracks) {
 // ─────────────────────────────────────────────
 app.get('/api/library', async (req, res) => {
   console.log(`[GET] /api/library — scanning ${LIBRARY_ROOT}`);
-
-  const flacFiles = findFlacFiles(LIBRARY_ROOT);
-  console.log(`  Found ${flacFiles.length} FLAC files`);
-
-  if (flacFiles.length === 0) {
-    return res.json({ albums: [], tracks: [] });
-  }
-
-  // Read all metadata in parallel
-  const tracks = await Promise.all(flacFiles.map(getTrackMetadata));
-
-  // Group into albums: each folder is one
-  const albumMap = new Map();
-  for (const track of tracks) {
-    const folder = path.dirname(track.filename);
-    if (!albumMap.has(folder)) {
-      albumMap.set(folder, {
-        id: Buffer.from(folder).toString('base64url'),
-        title: track.album,
-        artist: albumArtist(track),
-        year: track.year,
-        cover: track.cover,  // use first track's cover for the album
-        tracks: [],
-      });
-    }
-    albumMap.get(folder).tracks.push(track);
-  }
-
-  for (const album of albumMap.values()) sortAlbumTracks(album.tracks);
-
-  const albums = Array.from(albumMap.values()).sort(
-    (a, b) => a.artist.localeCompare(b.artist) || byName(a.title, b.title)
-  );
-
+  const albums = await getAlbums();
   res.json({ albums, tracks: albums.flatMap((album) => album.tracks) });
 });
 
@@ -146,8 +29,7 @@ app.get('/api/library', async (req, res) => {
 // ─────────────────────────────────────────────
 app.get('/api/library/tracks', async (req, res) => {
   console.log(`[GET] /api/library/tracks`);
-  const flacFiles = findFlacFiles(LIBRARY_ROOT);
-  const tracks = await Promise.all(flacFiles.map(getTrackMetadata));
+  const tracks = await getTracks();
   tracks.sort((a, b) => a.title.localeCompare(b.title));
   res.json(tracks);
 });

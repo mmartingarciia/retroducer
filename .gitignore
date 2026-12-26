@@ -26,3 +26,6 @@ auth.json
 
 # Datos exportados de Spotify
 spotify_export/
+
+# SD del ESP simulado
+backend/device/simulated-sd/

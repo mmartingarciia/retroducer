@@ -4,6 +4,7 @@
   "description": "Local music library backend for Retroducer",
   "main": "server.js",
   "scripts": {
+    "simulator": "node device/simulator.js",
     "start": "node --env-file-if-exists=.env server.js",
     "dev": "nodemon --exec \"node --env-file-if-exists=.env\" server.js"
   },
