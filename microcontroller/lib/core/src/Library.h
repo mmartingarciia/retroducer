@@ -29,6 +29,9 @@ public:
     /** Reads the card again. An album without a valid album.json is an incomplete one: it is left out. */
     void load();
 
+    /** Reads only that folder again: for when an album has just arrived. */
+    void refresh(const std::string& folder);
+
     const std::vector<Album>& albums() const { return list; }
 
     /** Position of that folder in albums(), or -1. */
@@ -47,6 +50,9 @@ public:
     static bool isSafeName(const std::string& name);
 
 private:
+    bool readAlbum(const std::string& folder, Album& album) const;
+    void forget(const std::string& folder);
+
     std::string musicPath;
     std::vector<Album> list;
 };

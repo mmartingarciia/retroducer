@@ -88,22 +88,41 @@ void forEachEntry(const std::string& path, Use use) {
 }
 
 bool goesBefore(const Album& a, const Album& b) {
-    const int byArtist = compareNames(a.artist, b.artist);
-    return (byArtist ? byArtist : compareNames(a.title, b.title)) < 0;
+    if (const int byArtist = compareNames(a.artist, b.artist)) return byArtist < 0;
+    if (const int byTitle = compareNames(a.title, b.title)) return byTitle < 0;
+    return a.folder < b.folder;  // so two editions with the same name keep their order
 }
 }  // namespace
 
 void Library::load() {
     list.clear();
     forEachEntry(musicPath, [this](const std::string& folder) {
-        const File file = openInfo(pathOf(folder));
-        JsonDocument info;
-        if (!file || !readInfo(file.get(), info)) return;
-        const size_t trackCount = findTracks(file.get()).size();
-        if (!trackCount) return;
-        list.push_back({folder, info["title"].as<std::string>(), info["artist"] | "", static_cast<uint16_t>(trackCount)});
+        Album album;
+        if (readAlbum(folder, album)) list.push_back(std::move(album));
     });
     std::sort(list.begin(), list.end(), goesBefore);
+}
+
+void Library::refresh(const std::string& folder) {
+    forget(folder);
+    Album album;
+    if (!readAlbum(folder, album)) return;
+    list.insert(std::upper_bound(list.begin(), list.end(), album, goesBefore), std::move(album));
+}
+
+bool Library::readAlbum(const std::string& folder, Album& album) const {
+    const File file = openInfo(pathOf(folder));
+    JsonDocument info;
+    if (!file || !readInfo(file.get(), info)) return false;
+    const size_t trackCount = findTracks(file.get()).size();
+    if (!trackCount) return false;
+    album = {folder, info["title"].as<std::string>(), info["artist"] | "", static_cast<uint16_t>(trackCount)};
+    return true;
+}
+
+void Library::forget(const std::string& folder) {
+    const int position = find(folder);
+    if (position >= 0) list.erase(list.begin() + position);
 }
 
 int Library::find(const std::string& folder) const {
@@ -139,8 +158,7 @@ bool Library::remove(const std::string& folder) {
     for (const std::string& name : names) unlink((path + "/" + name).c_str());
     rmdir(path.c_str());
 
-    const int position = find(folder);
-    if (position >= 0) list.erase(list.begin() + position);
+    forget(folder);
     struct stat info;
     return stat(path.c_str(), &info) != 0;
 }

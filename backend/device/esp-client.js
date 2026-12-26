@@ -1,6 +1,8 @@
 const fs = require('fs');
 
 const TIMEOUT_MS = 3000;
+// The card takes a while with albums of many tracks
+const DELETE_TIMEOUT_MS = 60 * 1000;
 const UPLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 
 /** Talks to the player over HTTP. The protocol is described in simulator.js. */
@@ -28,7 +30,10 @@ class EspClient {
   }
 
   async deleteAlbum(album) {
-    await this.request(`/api/albums?${new URLSearchParams({ album })}`, { method: 'DELETE' });
+    await this.request(`/api/albums?${new URLSearchParams({ album })}`, {
+      method: 'DELETE',
+      signal: AbortSignal.timeout(DELETE_TIMEOUT_MS),
+    });
   }
 
   send(album, name, body, size) {

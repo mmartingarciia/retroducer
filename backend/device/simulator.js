@@ -2,11 +2,12 @@
  * Pretends to be the ESP32 so the rest can be tested without the hardware.
  * The firmware has to answer exactly like this:
  *
- *   GET    /api/status                     -> { freeBytes, totalBytes }
+ *   GET    /api/status                     -> { id, freeBytes, totalBytes }
  *   GET    /api/albums                     -> [{ id, title, artist, trackCount, sizeBytes }]
  *   PUT    /api/files?album=…&name=…       saves the request body as /music/<album>/<name>
  *   DELETE /api/albums?album=…             deletes that folder
  *
+ * `id` is different on each device and never changes.
  * An album is only listed once its album.json arrives, which is the last file sent.
  */
 const express = require('express');
@@ -19,6 +20,7 @@ const SD_ROOT = process.env.SIMULATOR_SD || path.join(__dirname, 'simulated-sd')
 const TOTAL_BYTES = Number(process.env.SIMULATOR_SD_GB || 4) * 1e9;
 const MUSIC = path.join(SD_ROOT, 'music');
 
+const DEVICE_ID = process.env.SIMULATOR_ID || '51a01d';
 const SAFE_NAME = /^\w+(\.\w+)?$/;
 
 fs.mkdirSync(MUSIC, { recursive: true });
@@ -33,7 +35,7 @@ const freeBytes = () => TOTAL_BYTES - albumFolders().reduce((sum, dir) => sum + 
 const app = express();
 
 app.get('/api/status', (req, res) => {
-  res.json({ freeBytes: freeBytes(), totalBytes: TOTAL_BYTES });
+  res.json({ id: DEVICE_ID, freeBytes: freeBytes(), totalBytes: TOTAL_BYTES });
 });
 
 app.get('/api/albums', (req, res) => {
