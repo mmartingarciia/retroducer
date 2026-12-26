@@ -76,11 +76,11 @@ module.exports = {
       fontFamily: {
         // Caprasimo no trae letras como la ř: esas salen de Fraunces, que se le parece
         "title": ["Caprasimo", "Fraunces", "serif"],
-        "sans": ["Outfit", "sans-serif"],
-        "display": ["Manrope", "sans-serif"],
-        "headline": ["Manrope", "sans-serif"],
-        "body": ["Inter", "sans-serif"],
-        "label": ["Inter", "sans-serif"]
+        "sans": ["Outfit Variable", "sans-serif"],
+        "display": ["Outfit Variable", "sans-serif"],
+        "headline": ["Outfit Variable", "sans-serif"],
+        "body": ["Outfit Variable", "sans-serif"],
+        "label": ["Outfit Variable", "sans-serif"]
       },
       borderRadius: {
         "panel": "1.75rem",
