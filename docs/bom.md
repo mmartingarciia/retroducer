@@ -14,7 +14,7 @@ Precios sin envío, vistos el 26/12/2026: cambian seguido y conviene revisarlos 
 | Perilla | Se imprime con la carcasa | 20 mm de diámetro | | |
 | Módulo microSD | Uno chico que se alimente con 3,3 V | 25,4 x 22,8 x 3,5 mm (Adafruit 4682) | 3.940 en [Unibot](https://www.unibot.com.ar/productos/modulo-lector-de-tarjetas-microsd/), 7.050 en [Robopic-s](https://www.robopics.com.ar/modulos-arduino/modulo-lector-de-tarjeta-microsd): solo para probar en la mesa | **3,50, [Adafruit 4682](https://www.adafruit.com/product/4682)**, con stock: es la de la carcasa |
 | Batería | LiPo 503450, 1000 mAh, **con protección** | 5 x 34 x 50 mm | 14.900 a 15.900 en [Mercado Libre](https://listado.mercadolibre.com.ar/bateria-3.7v-1000mah), 25.900 en [Todopilas](https://todopilas.com.ar/producto/ME1240) | 5 a 13, [AliExpress](https://www.aliexpress.us/item/2251832681008950.html) |
-| Corte de la microSD (opcional) | MOSFET canal P AO3401A, resistencia de 100 kΩ | 3 x 3 x 1 mm | desde unos 2.800 el paquete en [Mercado Libre](https://listado.mercadolibre.com.ar/ao3401) | centavos |
+| Corte de la microSD | MOSFET canal P AO3401A, u otro que conduzca del todo con 2,5 V en el *gate*, y resistencia de 100 kΩ | 12 x 4 x 3 mm los dos en fila, con termocontraíble | desde unos 2.800 el paquete en [Mercado Libre](https://listado.mercadolibre.com.ar/ao3401) | centavos |
 | Lector USB de microSD | Cualquiera USB 3.0, para cargar mucho junto desde la compu | | 8.800 a 20.000 en [Mercado Libre](https://listado.mercadolibre.com.ar/lector-micro-sd-usb-3.0) | |
 | microSD | 32 GB de marca conocida. Sobra: las 33 horas de hoy ocuparían unos 8 GB | | 11.700 a 13.000 en [Unistore](https://unistore.com.ar/productos/memoria-micro-sd-32gb) | |
 | Tornillos de la tapa | 2, M2 x 8, autorroscantes, cabeza fresada | | sin cotizar | |
@@ -57,13 +57,14 @@ El aparato no tiene llave: duerme, y sigue gastando. Estimado con una batería d
 
 | | Placa | Despertarse | microSD | Total | Dura |
 |---|---|---|---|---|---|
-| Como está hoy | 0,35 mA | 2 mA | 0,25 mA | 2,6 mA | unos 16 días |
-| Cambiando cómo se despierta (solo firmware) | 0,35 mA | casi nada | 0,25 mA | 0,6 mA | unos 70 días |
-| Y además cortando la microSD | 0,35 mA | casi nada | casi nada | 0,35 mA | unos 4 meses |
+| Como estaba antes | 0,35 mA | 2 mA | 0,25 mA | 2,6 mA | unos 16 días |
+| Cambiando cómo se despierta | 0,35 mA | casi nada | 0,25 mA | 0,6 mA | unos 70 días |
+| **Como quedó:** además, cortando la microSD | 0,35 mA | casi nada | casi nada | 0,35 mA | unos 4 meses |
 
-- **Despertarse:** el firmware usa `ext0`, que deja prendida una parte del chip. DONE.LAND le atribuye 2 mA y lo evita con `ext1`. ESP-IDF confirma que `ext1` gasta menos, sin dar el número.
+- **Despertarse:** el firmware usaba `ext0`, que deja prendida una parte del chip. DONE.LAND le atribuye 2 mA y lo evita con `ext1`, que es el que usa ahora. ESP-IDF confirma que `ext1` gasta menos, sin dar el número. El botón usa la resistencia interna del chip: si en la placa se prende solo o no responde, va una de 100 kΩ entre el pin 32 y los 3,3 V.
 - **microSD:** en reposo van de 0,09 a 0,75 mA según la tarjeta (Samsung Pro Endurance 0,09; SanDisk Ultra de 16 GB 0,25). En esa prueba, 7 de 9 tarjetas quedaban gastando de más hasta que se escribía un archivo, y el reproductor casi siempre solo lee.
-- **Cortar la microSD:** el AO3401A va entre los 3,3 V y el módulo: *source* a 3,3 V, *drain* al módulo y *gate* al pin 17, que está libre. La resistencia, entre *gate* y 3,3 V, lo deja cortado mientras el chip duerme. Falta sumarlo al firmware y buscarle lugar en la carcasa.
+- **Cortar la microSD:** el transistor va soldado en el cable de 3,3 V que va al módulo: *source* a los 3,3 V de la placa, *drain* al módulo y *gate* al pin 17. La resistencia va entre *gate* y *source*, y lo deja cortado mientras el chip duerme. En el modelo 3D hay lugar al lado del lector.
+- **Sin el transistor también anda:** con el módulo directo a 3,3 V funciona igual, pero la tarjeta sigue gastando.
 
 ## Fuentes
 

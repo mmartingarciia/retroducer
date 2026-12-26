@@ -11,6 +11,7 @@ constexpr uint8_t SD_SCK = 25;
 constexpr uint8_t SD_MOSI = 26;
 constexpr uint8_t SD_MISO = 27;
 constexpr uint8_t SD_CS = 33;
+constexpr uint8_t SD_POWER = 17;  // gate of the transistor that feeds the card: low is on
 
 constexpr uint8_t ENCODER_A = 21;
 constexpr uint8_t ENCODER_B = 22;

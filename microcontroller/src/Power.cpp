@@ -17,10 +17,12 @@ bool isPressed() { return digitalRead(Pins::ENCODER_BUTTON) == LOW; }
 }  // namespace
 
 bool Power::begin() {
-    rtc_gpio_deinit(BUTTON);  // while sleeping it belonged to the part that stays awake
+    // While sleeping it was frozen and belonged to the part that stays awake
+    rtc_gpio_hold_dis(BUTTON);
+    rtc_gpio_deinit(BUTTON);
     pinMode(Pins::ENCODER_BUTTON, INPUT_PULLUP);
     delay(1);
-    if (esp_sleep_get_wakeup_causes() & BIT(ESP_SLEEP_WAKEUP_EXT0)) {
+    if (esp_sleep_get_wakeup_causes() & BIT(ESP_SLEEP_WAKEUP_EXT1)) {
         // millis() started counting when the chip woke up
         while (millis() < HOLD_TO_TURN_ON_MS) {
             if (!isPressed()) turnOff();
@@ -42,8 +44,8 @@ void Power::turnOff() {
     rtc_gpio_set_direction(BUTTON, RTC_GPIO_MODE_INPUT_ONLY);
     rtc_gpio_pulldown_dis(BUTTON);
     rtc_gpio_pullup_en(BUTTON);
-    esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_PERIPH, ESP_PD_OPTION_ON);  // keeps the pull-up
-    esp_sleep_enable_ext0_wakeup(BUTTON, LOW);
+    // Unlike ext0, ext1 works with that part of the chip off. ESP-IDF freezes the pin, pull-up included
+    esp_sleep_enable_ext1_wakeup_io(BIT64(BUTTON), ESP_EXT1_WAKEUP_ALL_LOW);
     esp_deep_sleep_start();
 }
 
