@@ -20,10 +20,13 @@ const DOUBLE_CLICK_MS = 250;
     </button>
 
     <!-- Misma caja que la tapa, para apoyar el botón en su esquina -->
-    <div class="pointer-events-none absolute inset-x-0 top-0 flex aspect-square items-end justify-end p-2">
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 flex aspect-square items-end justify-end p-2"
+    >
       <app-play-button
         class="pointer-events-auto rounded-full opacity-0 ring-4 ring-cream transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
         [label]="'Reproducir ' + album().title"
+        [small]="true"
         (click)="play.emit()"
       />
     </div>
