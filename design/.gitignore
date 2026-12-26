@@ -1,0 +1,5 @@
+# Se regeneran con design/build.sh
+out/
+# Modelo oficial de LilyGO, 13 MB: build.sh lo baja
+vendor/
+__pycache__/
