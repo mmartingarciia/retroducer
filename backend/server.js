@@ -43,27 +43,22 @@ async function getTrackMetadata(filePath) {
     const meta = await mm.parseFile(filePath, { skipCovers: false });
     const { common, format } = meta;
 
-    // Extract cover art as base64 data URL (if present)
-    let coverUrl = null;
-    if (common.picture && common.picture.length > 0) {
-      const pic = common.picture[0];
-      const base64 = Buffer.from(pic.data).toString('base64');
-      coverUrl = `data:${pic.format};base64,${base64}`;
-    }
-
     // Relative path from LIBRARY_ROOT for the audio endpoint
     const relativePath = path.relative(LIBRARY_ROOT, filePath);
+    const id = Buffer.from(filePath).toString('base64url');
 
     return {
-      id: Buffer.from(filePath).toString('base64url'), // unique, stable ID
+      id, // unique, stable ID
       filename: relativePath,                          // e.g. "Tame Impala/Currents/01 - Let It Happen.flac"
       title: common.title || path.basename(filePath, '.flac'),
       artist: common.artist || common.albumartist || 'Unknown Artist',
-      album: common.album || path.basename(path.dirname(filePath)),
+      composer: common.composer?.[0] || null,
+      genre: common.genre?.[0] || null,
+      album: path.basename(path.dirname(filePath)),
       year: common.year || null,
       trackNumber: common.track?.no || null,
       duration: format.duration ? Math.round(format.duration) : null, // seconds
-      cover: coverUrl,
+      cover: common.picture?.length ? `/api/cover/${id}` : null, // relative to this server
     };
   } catch (err) {
     console.warn(`  ⚠ Could not read metadata for: ${filePath}`, err.message);
@@ -73,6 +68,8 @@ async function getTrackMetadata(filePath) {
       filename: relativePath,
       title: path.basename(filePath, '.flac'),
       artist: 'Unknown Artist',
+      composer: null,
+      genre: null,
       album: path.basename(path.dirname(filePath)),
       year: null,
       trackNumber: null,
@@ -82,9 +79,27 @@ async function getTrackMetadata(filePath) {
   }
 }
 
+// Natural order: "2" goes before "10"
+const byName = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+
+// Classical albums are listed by composer, the rest by artist
+function albumArtist(track) {
+  const isClassical = /classical|string quartet/i.test(track.genre || '');
+  return (isClassical && track.composer) || track.artist;
+}
+
+// Track numbers are only useful if every track in the folder has one
+function sortAlbumTracks(tracks) {
+  const numbered = tracks.every((t) => t.trackNumber);
+  tracks.sort(
+    (a, b) =>
+      (numbered ? a.trackNumber - b.trackNumber : 0) || byName(a.filename, b.filename)
+  );
+}
+
 // ─────────────────────────────────────────────
 // GET /api/library
-// Returns all tracks grouped by album
+// Returns all tracks grouped by album (one folder = one album)
 // ─────────────────────────────────────────────
 app.get('/api/library', async (req, res) => {
   console.log(`[GET] /api/library — scanning ${LIBRARY_ROOT}`);
@@ -99,34 +114,30 @@ app.get('/api/library', async (req, res) => {
   // Read all metadata in parallel
   const tracks = await Promise.all(flacFiles.map(getTrackMetadata));
 
-  // Sort: album name → track number → title
-  tracks.sort((a, b) => {
-    const albumCmp = a.album.localeCompare(b.album);
-    if (albumCmp !== 0) return albumCmp;
-    if (a.trackNumber && b.trackNumber) return a.trackNumber - b.trackNumber;
-    return a.title.localeCompare(b.title);
-  });
-
-  // Group into albums
+  // Group into albums: each folder is one
   const albumMap = new Map();
   for (const track of tracks) {
-    const key = `${track.artist}___${track.album}`;
-    if (!albumMap.has(key)) {
-      albumMap.set(key, {
-        id: Buffer.from(key).toString('base64url'),
+    const folder = path.dirname(track.filename);
+    if (!albumMap.has(folder)) {
+      albumMap.set(folder, {
+        id: Buffer.from(folder).toString('base64url'),
         title: track.album,
-        artist: track.artist,
+        artist: albumArtist(track),
         year: track.year,
         cover: track.cover,  // use first track's cover for the album
         tracks: [],
       });
     }
-    albumMap.get(key).tracks.push(track);
+    albumMap.get(folder).tracks.push(track);
   }
 
-  const albums = Array.from(albumMap.values());
+  for (const album of albumMap.values()) sortAlbumTracks(album.tracks);
 
-  res.json({ albums, tracks });
+  const albums = Array.from(albumMap.values()).sort(
+    (a, b) => a.artist.localeCompare(b.artist) || byName(a.title, b.title)
+  );
+
+  res.json({ albums, tracks: albums.flatMap((album) => album.tracks) });
 });
 
 // ─────────────────────────────────────────────
@@ -192,6 +203,26 @@ app.get('/api/audio/*', (req, res) => {
 // ─────────────────────────────────────────────
 // GET /api/cover/:id
 // Returns only the cover art for a track ID
+// ─────────────────────────────────────────────
+app.get('/api/cover/:id', async (req, res) => {
+  const file = path.resolve(Buffer.from(req.params.id, 'base64url').toString());
+  const insideLibrary = file.startsWith(path.resolve(LIBRARY_ROOT) + path.sep);
+  if (!insideLibrary || !file.toLowerCase().endsWith('.flac') || !fs.existsSync(file)) {
+    return res.sendStatus(404);
+  }
+
+  try {
+    const { common } = await mm.parseFile(file);
+    const picture = common.picture?.[0];
+    if (!picture) return res.sendStatus(404);
+    res.set('Cache-Control', 'max-age=86400').type(picture.format).send(Buffer.from(picture.data));
+  } catch {
+    res.sendStatus(404);
+  }
+});
+
+// ─────────────────────────────────────────────
+// GET /api/health
 // ─────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
   res.json({

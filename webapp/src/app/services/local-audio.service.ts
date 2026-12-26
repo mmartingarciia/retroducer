@@ -1,102 +1,66 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, BehaviorSubject } from 'rxjs';
-import { catchError, map, tap } from 'rxjs/operators';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Album } from '../types/album';
 import type { LibraryResponse } from '../types/library';
 import type { Track } from '../types/track';
 
-@Injectable({
-  providedIn: 'root'
-})
+/** Biblioteca de FLAC que sirve el backend local. */
+@Injectable({ providedIn: 'root' })
 export class LocalAudioService {
+  // Mismo equipo que sirve la web, así también anda desde el celular
+  private readonly apiBase = `http://${location.hostname}:3000`;
+  private readonly http = inject(HttpClient);
 
-  private readonly API_BASE = 'http://localhost:3000';
+  private readonly library = signal<LibraryResponse>({ albums: [], tracks: [] });
+  private requested = false;
 
-  // Cache so we don't re-fetch on every navigation
-  private _library$ = new BehaviorSubject<LibraryResponse | null>(null);
-  private _loading$ = new BehaviorSubject<boolean>(false);
-  private _error$ = new BehaviorSubject<string | null>(null);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly albums = computed(() => this.library().albums);
+  readonly tracks = computed(() => this.library().tracks);
 
-  public library$ = this._library$.asObservable();
-  public loading$ = this._loading$.asObservable();
-  public error$ = this._error$.asObservable();
+  /** Pide la biblioteca una sola vez; con force la vuelve a pedir. */
+  load(force = false) {
+    if (this.requested && !force) return;
 
-  constructor(private http: HttpClient) {}
+    this.requested = true;
+    this.loading.set(true);
+    this.error.set(null);
 
-  /**
-   * Fetches the full library from the backend (albums + tracks).
-   * Uses cached value if already loaded.
-   */
-  getLibrary(forceRefresh = false): Observable<LibraryResponse> {
-    if (!forceRefresh && this._library$.value) {
-      return of(this._library$.value);
-    }
-
-    this._loading$.next(true);
-    this._error$.next(null);
-
-    return this.http.get<LibraryResponse>(`${this.API_BASE}/api/library`).pipe(
-      map(response => {
-        // Attach audio streaming URLs to each track
-        response.tracks = response.tracks.map(t => ({
-          ...t,
-          audioUrl: this.getAudioUrl(t.filename),
-        }));
-        response.albums = response.albums.map(album => ({
-          ...album,
-          tracks: album.tracks.map(t => ({
-            ...t,
-            audioUrl: this.getAudioUrl(t.filename),
-          }))
-        }));
-        return response;
-      }),
-      tap(data => {
-        this._library$.next(data);
-        this._loading$.next(false);
-      }),
-      catchError(err => {
-        console.error('[LocalAudioService] Failed to fetch library:', err);
-        this._error$.next('No se pudo conectar al backend. ¿Está corriendo en localhost:3000?');
-        this._loading$.next(false);
-        return of({ albums: [], tracks: [] });
-      })
-    );
+    this.http.get<LibraryResponse>(`${this.apiBase}/api/library`).subscribe({
+      next: ({ albums, tracks }) => {
+        this.library.set({
+          albums: albums.map((album) => this.withAlbumUrls(album)),
+          tracks: tracks.map((track) => this.withTrackUrls(track)),
+        });
+        this.loading.set(false);
+      },
+      error: () => {
+        this.requested = false;
+        this.error.set(`No me pude conectar al backend en ${this.apiBase}. ¿Está corriendo?`);
+        this.loading.set(false);
+      },
+    });
   }
 
-  /**
-   * Returns just the flat track list (alphabetical).
-   */
-  getTracks(forceRefresh = false): Observable<Track[]> {
-    return this.getLibrary(forceRefresh).pipe(map(lib => lib.tracks));
+  private withAlbumUrls(album: Album): Album {
+    return {
+      ...album,
+      cover: this.coverUrl(album.cover),
+      tracks: album.tracks.map((track) => this.withTrackUrls(track)),
+    };
   }
 
-  /**
-   * Returns the list of albums.
-   */
-  getAlbums(forceRefresh = false): Observable<Album[]> {
-    return this.getLibrary(forceRefresh).pipe(map(lib => lib.albums));
+  private withTrackUrls(track: Track): Track {
+    const path = track.filename.split(/[\\/]/).map(encodeURIComponent).join('/');
+    return {
+      ...track,
+      cover: this.coverUrl(track.cover),
+      audioUrl: `${this.apiBase}/api/audio/${path}`,
+    };
   }
 
-  /**
-   * Builds the URL to stream a specific file.
-   */
-  getAudioUrl(filename: string): string {
-    return `${this.API_BASE}/api/audio/${filename}`;
-  }
-
-  /**
-   * Checks whether the backend is reachable.
-   */
-  checkHealth(): Observable<{ status: string; libraryRoot: string; exists: boolean }> {
-    return this.http.get<any>(`${this.API_BASE}/api/health`).pipe(
-      catchError(() => of({ status: 'offline', libraryRoot: '', exists: false }))
-    );
-  }
-
-  /** Clears the cache (useful for "Refresh Library" button) */
-  clearCache() {
-    this._library$.next(null);
+  private coverUrl(cover: string | null) {
+    return cover && this.apiBase + cover;
   }
 }
