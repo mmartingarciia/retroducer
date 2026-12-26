@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { AlbumMenu } from '../directives/album-menu';
 import { PlayerService } from '../services/player.service';
 import type { Album } from '../types/album';
 import { countLabel } from '../utils/count-label';
@@ -9,10 +10,10 @@ import { PlayButton } from './play-button';
 /** Tapa, cantidad de temas y play de un álbum. El título o el artista van adentro. */
 @Component({
   selector: 'app-album-summary',
-  imports: [Cover, PlayButton, SendToDevice],
+  imports: [AlbumMenu, Cover, PlayButton, SendToDevice],
   host: { class: 'mb-6 flex items-end gap-5' },
   template: `
-    <app-cover [album]="album()" class="w-32 shrink-0 md:w-44" />
+    <app-cover [album]="album()" [appAlbumMenu]="album()" class="w-32 shrink-0 md:w-44" />
     <div class="min-w-0">
       <ng-content />
       <p class="mb-4 text-muted">{{ count() }}</p>

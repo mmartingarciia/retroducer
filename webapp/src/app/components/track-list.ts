@@ -1,4 +1,5 @@
 import { Component, inject, input } from '@angular/core';
+import { TrackMenu } from '../directives/track-menu';
 import { PlayerService } from '../services/player.service';
 import type { Track } from '../types/track';
 import { TrackRow } from './track-row';
@@ -6,7 +7,7 @@ import { TrackRow } from './track-row';
 /** Lista de temas. Tocar uno lo reproduce y deja el resto en la cola. */
 @Component({
   selector: 'app-track-list',
-  imports: [TrackRow],
+  imports: [TrackMenu, TrackRow],
   host: { class: 'block' },
   template: `
     @for (track of tracks(); track track.id) {
@@ -15,6 +16,8 @@ import { TrackRow } from './track-row';
         [position]="$index + 1"
         [subtitle]="showAlbum() ? track.albumArtist + ' · ' + track.album : null"
         [active]="track.id === player.currentTrack()?.id"
+        [appTrackMenu]="track"
+        (playTrack)="player.play(tracks(), $index)"
         (click)="player.play(tracks(), $index)"
       />
     }

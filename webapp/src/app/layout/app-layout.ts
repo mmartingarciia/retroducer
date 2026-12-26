@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { BackgroundArt } from '../components/background-art';
+import { ContextMenu } from '../components/context-menu';
 import { NavLink } from '../components/nav-link';
 import { PlayerBar } from '../components/player/player-bar';
 import { SidePanel } from '../components/side-panel';
@@ -10,7 +11,16 @@ import { ViewService } from '../services/view.service';
 
 @Component({
   selector: 'app-layout',
-  imports: [RouterOutlet, BackgroundArt, NavLink, PlayerBar, ScrollMemory, SidePanel, Topbar],
+  imports: [
+    RouterOutlet,
+    BackgroundArt,
+    ContextMenu,
+    NavLink,
+    PlayerBar,
+    ScrollMemory,
+    SidePanel,
+    Topbar,
+  ],
   template: `
     <div class="relative isolate flex h-dvh flex-col overflow-hidden bg-mustard font-sans text-ink">
       <app-background-art class="absolute inset-0 -z-10" />
@@ -33,6 +43,7 @@ import { ViewService } from '../services/view.service';
       </div>
 
       <app-player-bar />
+      <app-context-menu />
     </div>
   `,
 })

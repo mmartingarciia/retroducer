@@ -7,11 +7,13 @@ import { TrackRow } from '../track-row';
   selector: 'app-queue-panel',
   imports: [TrackRow],
   host: {
-    class: 'block max-h-[50vh] overflow-y-auto rounded-t-panel bg-cream p-5 text-ink ring-4 ring-forest',
+    class:
+      'block max-h-[50vh] overflow-y-auto rounded-t-panel bg-cream p-5 text-ink ring-4 ring-forest',
   },
   template: `
     <h2 class="mb-2 font-title text-2xl">Sigue</h2>
-    @for (track of player.upcoming(); track track.id) {
+    <!-- Por posición: el mismo tema puede estar dos veces -->
+    @for (track of player.upcoming(); track $index) {
       <app-track-row
         [track]="track"
         [position]="$index + 1"

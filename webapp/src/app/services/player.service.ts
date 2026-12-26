@@ -34,6 +34,14 @@ export class PlayerService {
     this.playCurrent();
   }
 
+  addToQueue(tracks: Track[]) {
+    this.add(tracks, () => this.queue.append(tracks));
+  }
+
+  playNext(tracks: Track[]) {
+    this.add(tracks, () => this.queue.insertNext(tracks));
+  }
+
   togglePlay() {
     if (!this.currentTrack()) return;
     if (this.audio.paused) this.resume();
@@ -74,6 +82,19 @@ export class PlayerService {
     const level = Math.min(Math.max(volume, 0), 1);
     this.audio.volume = level;
     this.volume.set(level);
+  }
+
+  /** Si no había nada sonando o la cola ya terminó, arranca con lo que se sumó. */
+  private add(tracks: Track[], insert: () => void) {
+    if (!tracks.length) return;
+    if (!this.currentTrack()) {
+      this.play(tracks);
+      return;
+    }
+    const finished = this.audio.ended;
+    insert();
+    if (finished) this.next();
+    else this.syncQueue();
   }
 
   private playCurrent() {

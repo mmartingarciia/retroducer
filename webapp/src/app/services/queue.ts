@@ -47,6 +47,28 @@ export class Queue<T> {
     return this.current;
   }
 
+  /** Suma al final. En aleatorio los mezcla con lo que falta. */
+  append(items: T[]) {
+    const added = this.insertAt(this.items.length, items);
+    if (!this.shuffled) {
+      this.order.push(...added);
+      return;
+    }
+    for (const index of added) {
+      const places = this.order.length - this.position;
+      const place = this.position + 1 + Math.floor(this.random() * places);
+      this.order.splice(place, 0, index);
+    }
+  }
+
+  /** Suma justo después del tema actual. En aleatorio los mezcla solo entre ellos. */
+  insertNext(items: T[]) {
+    const start = this.order.length ? this.order[this.position] + 1 : 0;
+    const added = this.insertAt(start, items);
+    if (this.shuffled) this.shuffle(added);
+    this.order.splice(this.position + 1, 0, ...added);
+  }
+
   /** Cambia el orden de lo que falta sin cortar el tema actual. */
   toggleShuffle() {
     this.shuffled = !this.shuffled;
@@ -62,11 +84,22 @@ export class Queue<T> {
     }
 
     const rest = indexes.filter((index) => index !== start);
-    for (let i = rest.length - 1; i > 0; i--) {
-      const j = Math.floor(this.random() * (i + 1));
-      [rest[i], rest[j]] = [rest[j], rest[i]];
-    }
+    this.shuffle(rest);
     this.order = this.items.length ? [start, ...rest] : [];
     this.position = 0;
+  }
+
+  /** Mete los temas en `start`, corre los índices que ya había y devuelve los nuevos. */
+  private insertAt(start: number, items: T[]): number[] {
+    this.items.splice(start, 0, ...items);
+    this.order = this.order.map((index) => (index >= start ? index + items.length : index));
+    return items.map((_, i) => start + i);
+  }
+
+  private shuffle(indexes: number[]) {
+    for (let i = indexes.length - 1; i > 0; i--) {
+      const j = Math.floor(this.random() * (i + 1));
+      [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+    }
   }
 }
