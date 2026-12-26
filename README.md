@@ -1,80 +1,87 @@
-# 🎵 IoT Offline MP3 Project (Codenamed: MiReproductor)
+# 🎵 Retroducer
 
-Este proyecto consiste en el desarrollo de un reproductor de música inalámbrico basado en el microcontrolador **ESP32**. El dispositivo funciona de manera offline, permitiendo la gestión y transferencia de archivos de audio desde una **aplicación web en Angular** mediante una conexión local.
+Reproductor de música de bolsillo basado en un **ESP32**, que suena sin internet por auriculares Bluetooth. La música se elige y se pasa desde una aplicación web que corre en la compu.
 
-## 🚀 Características principales
-- **Reproducción Offline:** Almacenamiento de archivos MP3 en una tarjeta MicroSD.
-- **Audio Bluetooth:** Transmisión de audio a auriculares o altavoces mediante el protocolo A2DP (Bluetooth Classic).
-- **Gestión Web:** Interfaz en Angular para subir, eliminar y organizar la música mediante una conexión punto a punto (Wi-Fi AP).
-- **Bajo Nivel:** Firmware optimizado en C++ para garantizar estabilidad en el streaming de audio sin cortes.
-- **Diseño Integrado:** Carcasa diseñada en 3D para albergar todos los componentes electrónicos.
+| Parte | Qué hace | Estado |
+|---|---|---|
+| `webapp/` | Biblioteca, reproductor y vista del dispositivo (Angular 21, Tailwind) | Funciona |
+| `backend/` | Lee los FLAC, los sirve y los pasa al aparato (Node, Express) | Funciona |
+| `microcontroller/` | Firmware del ESP32 (C++, PlatformIO) | Falta adaptarlo: es una prueba vieja |
+| `docs/bom.md` | Lista de compras y decisiones de hardware | |
 
----
+## Cómo levantarlo
 
-## 🛠️ Stack Tecnológico
+Hace falta **Node 22.9 o más nuevo** y **ffmpeg**, que convierte los temas para el aparato.
 
-### Hardware & Firmware
-- **Microcontrolador:** ESP32 (NodeMCU o similar).
-- **Lenguaje:** C++ (entorno PlatformIO o Arduino IDE).
-- **Periféricos:**
-  - DAC I2S (ej. PCM5102A) para salida de audio de alta fidelidad.
-  - Módulo de lectura MicroSD (SPI).
-  - Batería LiPo + Módulo de carga TP4056.
+1. Configurar el back:
 
-### Software (Web App)
-- **Framework:** Angular 17+ (TypeScript).
-- **Estilos:** SCSS / Angular Material.
-- **Comunicación:** Protocolo HTTP para la transferencia de archivos de audio.
-
-### Diseño 3D
-- **Herramienta:** Fusion 360 / Spline.
-- **Exportable:** Archivos .STL para impresión 3D.
-
----
-
-## 🏁 Cómo ejecutar el proyecto
-
-### 1️⃣ Microcontrolador (ESP32)
-Este proyecto utiliza **PlatformIO** para el desarrollo del firmware.
-
-1. **Abrir el proyecto:**
-   - Abre la carpeta `microcontroller` en VS Code (asegúrate de tener la extensión de PlatformIO instalada).
-2. **Conectar el ESP32:**
-   - Conecta tu placa ESP32 al puerto USB.
-3. **Subir el código:**
-   - Haz clic en el icono de la "flecha" (Upload) en la barra inferior de PlatformIO.
-   - O corre el comando en la terminal:
-     ```bash
-     pio run --target upload
-     ```
-
-### 2️⃣ Web App (Angular)
-La interfaz web se encuentra en la carpeta `webapp`.
-
-1. **Instalar dependencias:**
    ```bash
-   cd webapp
-   npm install
+   cp backend/.env.example backend/.env
    ```
-2. **Iniciar el servidor de desarrollo:**
+
+   | Variable | Qué es |
+   |---|---|
+   | `LIBRARY_ROOT` | Carpeta de la música |
+   | `DEVICE_URL` | Dirección del aparato. Para probar sin él: `http://localhost:4300` |
+   | `PORT` | Puerto del back. La web espera el 3000 |
+
+2. Instalar las dependencias:
+
    ```bash
-   npm start
+   npm --prefix backend install
    ```
-3. **Acceder a la app:**
-   - Abre tu navegador y ve a `http://localhost:4200/`.
 
----
+   ```bash
+   npm --prefix webapp install
+   ```
 
-## 📂 Estructura del Repositorio
+3. Levantar cada parte en su terminal:
 
-/
-├── microcontroller/   # Código fuente en C++ para el ESP32
-│   ├── src/           # Lógica principal y manejo de Bluetooth/SD
-│   └── lib/           # Librerías específicas (A2DP, Audio I2S)
-├── webapp/            # Aplicación Frontend en Angular
-│   ├── src/app/       # Componentes y servicios de gestión de archivos
-│   └── assets/        # Recursos visuales
-├── design/            # Modelos 3D y esquemáticos
-│   ├── models/        # Archivos .STEP / .STL para la carcasa
-│   └── circuits/      # Diagrama de conexiones
-└── docs/              # Documentación técnica adicional
+   ```bash
+   npm --prefix backend start
+   ```
+
+   ```bash
+   npm --prefix webapp start
+   ```
+
+4. Entrar a `http://localhost:4200`.
+
+Los tests de la web:
+
+```bash
+npm --prefix webapp test
+```
+
+## La música
+
+No hay base de datos: la biblioteca se lee de las carpetas.
+
+- **Una carpeta con FLAC es un álbum**, y el título es el nombre de la carpeta.
+- Artista, año, número de tema y tapa salen de los datos de cada FLAC.
+- En la música clásica (género *Classical* o *String Quartet*) el álbum se agrupa por compositor.
+- Si un álbum no trae tapa, la app le dibuja una.
+
+## Pasar música al dispositivo
+
+El botón **Pasar al dispositivo** de cada álbum lo agrega a una cola que maneja el back. Empieza enseguida y los álbumes van de a uno, aunque se cierre la página. La cola se pierde si se apaga el back.
+
+Antes de mandarlos, el back convierte los temas a FLAC de 44,1 kHz y 16 bits estéreo, que es el formato que se manda por Bluetooth, y les saca la tapa. Los archivos originales no se tocan.
+
+### Probar sin el aparato
+
+Hay un ESP32 simulado que responde como tiene que responder el real:
+
+```bash
+npm --prefix backend run simulator
+```
+
+Guarda lo que recibe en `backend/device/simulated-sd/`, que no se sube al repositorio, y simula una tarjeta de 4 GB. El protocolo que tiene que cumplir el firmware está explicado al principio de `backend/device/simulator.js`.
+
+## El aparato
+
+- Tiene que ser un **ESP32 original**. El S3 no sirve: no tiene Bluetooth Classic, que es el que usan los auriculares.
+- La salida es solo Bluetooth.
+- Se conecta al WiFi de la casa para recibir música. Si no encuentra una red conocida, crea la suya para configurarlo.
+
+El firmware actual todavía no hace nada de esto: solo crea su propia red y recibe archivos sueltos.
