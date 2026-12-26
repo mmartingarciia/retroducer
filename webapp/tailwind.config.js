@@ -7,6 +7,18 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Paleta 70s
+        "cream": "#F6E4B2",
+        "mustard": "#E2A32D",
+        "terracotta": "#C24A1E",
+        "maroon": "#6B1D13",
+        "forest": "#2C3F29",
+        "olive": "#6B7A35",
+        "ink": "#3A1710",
+        "muted": "#756A49",
+        "rule": "#E3CD92",
+
+        // Paleta vieja: la usan las pantallas que todavía no se rehicieron
         "primary": "#FF2D55",
         "background-light": "#f8f5f6",
         "background-dark": "#230f13",
@@ -62,12 +74,15 @@ module.exports = {
         "on-primary-fixed": "#000000"
       },
       fontFamily: {
+        "title": ["Caprasimo", "serif"],
+        "sans": ["Outfit", "sans-serif"],
         "display": ["Manrope", "sans-serif"],
         "headline": ["Manrope", "sans-serif"],
         "body": ["Inter", "sans-serif"],
         "label": ["Inter", "sans-serif"]
       },
       borderRadius: {
+        "panel": "1.75rem",
         "DEFAULT": "0.5rem", 
         "lg": "0.75rem", 
         "xl": "1rem", 

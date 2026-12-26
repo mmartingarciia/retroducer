@@ -4,8 +4,7 @@
 
 @layer base {
   body {
-    background-color: #0e0e0e; /* Fallback */
-    color: white;
+    @apply bg-mustard text-ink;
   }
 }
 
