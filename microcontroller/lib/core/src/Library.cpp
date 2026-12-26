@@ -173,7 +173,7 @@ bool Library::isSafeName(const std::string& name) {
     return !extension.empty() && std::all_of(extension.begin(), extension.end(), isWord);
 }
 
-TrackList::TrackList(const Library& library, const Album& album) : folderPath(library.pathOf(album.folder)) {
+TrackList::TrackList(const Library& library, const std::string& folder) : folderPath(library.pathOf(folder)) {
     if (const File file = openInfo(folderPath)) offsets = findTracks(file.get());
 }
 

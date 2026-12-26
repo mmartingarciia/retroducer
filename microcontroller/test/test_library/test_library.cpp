@@ -49,7 +49,7 @@ void reads_tracks_one_by_one() {
     put("a1", "album.json", albumJson("Uno", "Alguien"));
     Library library(root);
     library.load();
-    const TrackList tracks(library, library.albums()[0]);
+    const TrackList tracks(library, library.albums()[0].folder);
     Track track;
     TEST_ASSERT_EQUAL(2, tracks.size());
     TEST_ASSERT_TRUE(tracks.read(1, track));

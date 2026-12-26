@@ -6,7 +6,7 @@ Reproductor de música de bolsillo basado en un **ESP32**, que suena sin interne
 |---|---|---|
 | `webapp/` | Biblioteca, reproductor y vista del dispositivo (Angular 21, Tailwind) | Funciona |
 | `backend/` | Lee los FLAC, los sirve y los pasa al aparato (Node, Express) | Funciona |
-| `microcontroller/` | Firmware del ESP32 (C++, PlatformIO) | En camino: recibe música por WiFi, todavía no suena |
+| `microcontroller/` | Firmware del ESP32 (C++, PlatformIO) | En camino: recibe música y la manda a los auriculares, sin probar en la placa |
 | `docs/bom.md` | Lista de compras y decisiones de hardware | |
 
 ## Cómo levantarlo
@@ -86,7 +86,18 @@ Guarda lo que recibe en `backend/device/simulated-sd/`, que no se sube al reposi
 
 ### Firmware
 
-Lee la microSD y recibe álbumes por WiFi. Todavía no suena ni tiene pantalla: escribe todo por el puerto serie.
+Lee la microSD, recibe álbumes por WiFi y manda la música a los auriculares. Todavía no se probó en la placa.
+
+La perilla cambia el volumen. Un clic es play o pausa, dos es el tema siguiente y tres, el anterior. Hasta que haya pantalla, lo demás se maneja escribiendo en `pio device monitor`:
+
+| Comando | Qué hace |
+|---|---|
+| `b` | Buscar auriculares (tienen que estar en modo de emparejamiento) |
+| `c 1` | Conectar los primeros de la lista. Después se conectan solos |
+| `a` | Ver los álbumes |
+| `p 3` | Reproducir el álbum 3 |
+| `r` | Mezclar toda la música |
+| `m` | Ver la memoria libre |
 
 Para recibir música, mantené apretado el encoder un segundo; otra vez, para apagar el WiFi. La primera vez crea la red `Retroducer-` y su identificador: conectate con el celular, con la contraseña que escribe el aparato, y elegí el WiFi de tu casa. Después aparece en `http://retroducer.local`, que es el `DEVICE_URL` para usarlo.
 

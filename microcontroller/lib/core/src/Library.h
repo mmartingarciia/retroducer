@@ -60,7 +60,7 @@ private:
 /** The tracks of an album, read from the card when asked for. */
 class TrackList {
 public:
-    TrackList(const Library& library, const Album& album);
+    TrackList(const Library& library, const std::string& folder);
 
     size_t size() const { return offsets.size(); }
 
