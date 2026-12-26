@@ -3,13 +3,12 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Album } from '../types/album';
 import type { LibraryResponse } from '../types/library';
 import type { Track } from '../types/track';
+import { API_BASE } from '../utils/api-base';
 import { groupByArtist } from '../utils/group-by-artist';
 
 /** Biblioteca de FLAC que sirve el backend local. */
 @Injectable({ providedIn: 'root' })
 export class LocalAudioService {
-  // Mismo equipo que sirve la web, así también anda desde el celular
-  private readonly apiBase = `http://${location.hostname}:3000`;
   private readonly http = inject(HttpClient);
 
   private readonly library = signal<Album[]>([]);
@@ -29,14 +28,14 @@ export class LocalAudioService {
     this.loading.set(true);
     this.error.set(null);
 
-    this.http.get<LibraryResponse>(`${this.apiBase}/api/library`).subscribe({
+    this.http.get<LibraryResponse>(`${API_BASE}/api/library`).subscribe({
       next: ({ albums }) => {
         this.library.set(albums.map((album) => this.withAlbumUrls(album)));
         this.loading.set(false);
       },
       error: () => {
         this.requested = false;
-        this.error.set(`No me pude conectar al backend en ${this.apiBase}. ¿Está corriendo?`);
+        this.error.set(`No me pude conectar al backend en ${API_BASE}. ¿Está corriendo?`);
         this.loading.set(false);
       },
     });
@@ -58,11 +57,11 @@ export class LocalAudioService {
     return {
       ...track,
       cover: this.coverUrl(track.cover),
-      audioUrl: `${this.apiBase}/api/audio/${path}`,
+      audioUrl: `${API_BASE}/api/audio/${path}`,
     };
   }
 
   private coverUrl(cover: string | null) {
-    return cover && this.apiBase + cover;
+    return cover && API_BASE + cover;
   }
 }

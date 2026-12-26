@@ -5,7 +5,7 @@ import { BackButton } from './back-button';
 @Component({
   selector: 'app-content-panel',
   imports: [BackButton],
-  host: { class: 'block min-h-full rounded-t-panel bg-cream px-5 py-6 md:px-12 md:py-8' },
+  host: { class: 'block px-5 py-6 md:px-12 md:py-8' },
   template: `
     <div class="mb-6 flex items-center gap-4">
       @if (canGoBack()) {

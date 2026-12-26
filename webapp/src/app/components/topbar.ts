@@ -1,8 +1,9 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { NavigationStart, Router, RouterLink } from '@angular/router';
+import { ViewService } from '../services/view.service';
 import { SearchBar } from './search-bar';
-import { ViewSwitch, type ViewOption } from './view-switch';
+import { ViewSwitch } from './view-switch';
 
 const SEARCH_PATH = '/search';
 
@@ -20,17 +21,18 @@ const SEARCH_PATH = '/search';
         [value]="query()"
         (valueChange)="search($event)"
       />
-      <app-view-switch [options]="views" selected="local" />
+      <app-view-switch
+        [options]="view.views"
+        [selected]="view.current().id"
+        (selectedChange)="view.open($event)"
+      />
     </header>
   `,
 })
 export class Topbar {
   private readonly router = inject(Router);
 
-  protected readonly views: ViewOption[] = [
-    { id: 'local', label: 'Mi música' },
-    { id: 'spotify', label: 'Spotify', disabled: true },
-  ];
+  protected readonly view = inject(ViewService);
   protected readonly query = signal(this.queryIn(inject(Location).path()));
 
   constructor() {

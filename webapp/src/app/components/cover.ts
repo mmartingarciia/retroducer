@@ -16,5 +16,5 @@ import { GeneratedCover } from './generated-cover';
   `,
 })
 export class Cover {
-  readonly album = input.required<Album>();
+  readonly album = input.required<Pick<Album, 'id' | 'cover'>>();
 }

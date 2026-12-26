@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { BackgroundArt } from '../components/background-art';
 import { NavLink } from '../components/nav-link';
@@ -6,6 +6,7 @@ import { PlayerBar } from '../components/player/player-bar';
 import { SidePanel } from '../components/side-panel';
 import { Topbar } from '../components/topbar';
 import { ScrollMemory } from '../directives/scroll-memory';
+import { ViewService } from '../services/view.service';
 
 @Component({
   selector: 'app-layout',
@@ -17,15 +18,15 @@ import { ScrollMemory } from '../directives/scroll-memory';
       <app-topbar />
 
       <div class="flex min-h-0 flex-1 flex-col gap-3 px-3 md:flex-row md:gap-6 md:px-9">
-        <app-side-panel heading="Mi música" class="md:w-60 md:shrink-0">
-          @for (link of links; track link.path) {
+        <app-side-panel [heading]="view.current().label" class="md:w-60 md:shrink-0">
+          @for (link of view.current().links; track link.path) {
             <app-nav-link [path]="link.path" [label]="link.label" />
           }
         </app-side-panel>
 
         <main
           appScrollMemory
-          class="min-h-0 min-w-0 flex-1 overflow-y-auto rounded-t-panel [scrollbar-color:theme(colors.maroon)_transparent]"
+          class="min-h-0 min-w-0 flex-1 overflow-y-auto rounded-t-panel bg-cream scrollbar-bean"
         >
           <router-outlet />
         </main>
@@ -36,10 +37,5 @@ import { ScrollMemory } from '../directives/scroll-memory';
   `,
 })
 export class AppLayout {
-  protected readonly links = [
-    { path: '/albums', label: 'Álbumes' },
-    { path: '/artists', label: 'Artistas' },
-    { path: '/tracks', label: 'Temas' },
-    { path: '/sync', label: 'En el dispositivo' },
-  ];
+  protected readonly view = inject(ViewService);
 }
