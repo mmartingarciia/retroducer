@@ -13,7 +13,9 @@ import { VolumeSlider } from './volume-slider';
   template: `
     @if (player.currentTrack(); as track) {
       @if (queueOpen()) {
-        <app-queue-panel class="absolute inset-x-3 bottom-full md:left-auto md:right-9 md:w-[28rem]" />
+        <app-queue-panel
+          class="absolute inset-x-3 bottom-full md:left-auto md:right-9 md:w-[28rem]"
+        />
       }
 
       <section
@@ -22,8 +24,9 @@ import { VolumeSlider } from './volume-slider';
       >
         <app-cassette
           class="md:row-span-2"
-          [progress]="progress()"
-          [playing]="player.isPlaying()"
+          [progress]="player.progress()"
+          [duration]="player.duration()"
+          (seek)="player.seek($event)"
         />
 
         <div class="min-w-0 md:self-end">
@@ -46,10 +49,6 @@ export class PlayerBar {
   protected readonly player = inject(PlayerService);
   protected readonly queueOpen = signal(false);
 
-  protected readonly progress = computed(() => {
-    const duration = this.player.duration();
-    return duration ? Math.min(1, this.player.progress() / duration) : 0;
-  });
   protected readonly time = computed(
     () => `${formatTime(this.player.progress())} de ${formatTime(this.player.duration())}`,
   );

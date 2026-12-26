@@ -62,9 +62,18 @@ export class PlayerService {
     this.syncQueue();
   }
 
+  /** Va a ese segundo del tema. */
+  seek(seconds: number) {
+    if (!this.currentTrack()) return;
+    const time = Math.min(Math.max(seconds, 0), this.duration());
+    this.audio.currentTime = time;
+    this.progress.set(time);
+  }
+
   setVolume(volume: number) {
-    this.audio.volume = volume;
-    this.volume.set(volume);
+    const level = Math.min(Math.max(volume, 0), 1);
+    this.audio.volume = level;
+    this.volume.set(level);
   }
 
   private playCurrent() {
