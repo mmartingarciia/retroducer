@@ -114,6 +114,9 @@ void setupServer() {
         }
     });
 
+    // CORS: permite que la webapp (otro origen) lea las respuestas del ESP
+    DefaultHeaders::Instance().addHeader("Access-Control-Allow-Origin", "*");
+
     server.begin();
     Serial.println("HTTP Server Started.");
 }
