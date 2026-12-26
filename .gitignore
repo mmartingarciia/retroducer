@@ -23,3 +23,6 @@ tracks
 # Automation keys
 .env
 auth.json
+
+# Datos exportados de Spotify
+spotify_export/
