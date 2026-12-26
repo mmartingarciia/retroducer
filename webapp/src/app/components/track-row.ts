@@ -1,0 +1,34 @@
+import { Component, computed, input } from '@angular/core';
+import type { Track } from '../types/track';
+import { formatTime } from '../utils/format-time';
+
+/** Fila de un tema. El clic se escucha directo en <app-track-row>. */
+@Component({
+  selector: 'app-track-row',
+  host: { class: 'block' },
+  template: `
+    <button
+      type="button"
+      class="flex w-full items-center gap-4 border-b border-rule px-2 py-3 text-left hover:bg-rule/50"
+      [class.text-terracotta]="active()"
+      [attr.aria-current]="active() || null"
+    >
+      <span class="w-7 shrink-0 text-right tabular-nums" [class.text-muted]="!active()">
+        {{ position() }}
+      </span>
+      <span class="min-w-0 flex-1 truncate text-lg font-semibold">{{ track().title }}</span>
+      @if (showArtist()) {
+        <span class="hidden max-w-[40%] truncate text-muted md:block">{{ track().artist }}</span>
+      }
+      <span class="w-12 shrink-0 text-right tabular-nums text-muted">{{ time() }}</span>
+    </button>
+  `,
+})
+export class TrackRow {
+  readonly track = input.required<Track>();
+  readonly position = input.required<number>();
+  readonly active = input(false);
+  readonly showArtist = input(true);
+
+  protected readonly time = computed(() => formatTime(this.track().duration));
+}

@@ -1,73 +1,91 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
 import type { Track } from '../types/track';
+import { Queue } from './queue';
 
-@Injectable({
-  providedIn: 'root'
-})
+const RESTART_AFTER_SECONDS = 3;
+
+@Injectable({ providedIn: 'root' })
 export class PlayerService {
-  private audio = new Audio();
-  private _currentTrack = new BehaviorSubject<Track | null>(null);
-  private _isPlaying = new BehaviorSubject<boolean>(false);
-  private _progress = new BehaviorSubject<number>(0);
-  private _duration = new BehaviorSubject<number>(0);
+  private readonly audio = new Audio();
+  private readonly queue = new Queue<Track>();
 
-  currentTrack$ = this._currentTrack.asObservable();
-  isPlaying$ = this._isPlaying.asObservable();
-  progress$ = this._progress.asObservable();
-  duration$ = this._duration.asObservable();
+  readonly currentTrack = signal<Track | null>(null);
+  readonly upcoming = signal<Track[]>([]);
+  readonly isShuffled = signal(false);
+  readonly isPlaying = signal(false);
+  readonly progress = signal(0); // segundos
+  readonly duration = signal(0); // segundos
+  readonly volume = signal(1); // 0 a 1
+  readonly error = signal<string | null>(null);
 
   constructor() {
-    this.audio.addEventListener('timeupdate', () => {
-      this._progress.next(this.audio.currentTime);
-    });
-    this.audio.addEventListener('loadedmetadata', () => {
-      this._duration.next(this.audio.duration);
-    });
-    this.audio.addEventListener('ended', () => {
-      this._isPlaying.next(false);
-      this._progress.next(0);
-    });
-    this.audio.addEventListener('play', () => {
-      this._isPlaying.next(true);
-    });
-    this.audio.addEventListener('pause', () => {
-      this._isPlaying.next(false);
-    });
+    this.audio.addEventListener('timeupdate', () => this.progress.set(this.audio.currentTime));
+    this.audio.addEventListener('loadedmetadata', () => this.duration.set(this.audio.duration));
+    this.audio.addEventListener('play', () => this.isPlaying.set(true));
+    this.audio.addEventListener('pause', () => this.isPlaying.set(false));
+    this.audio.addEventListener('ended', () => this.next());
+    this.audio.addEventListener('error', () => this.error.set('No se pudo reproducir este tema'));
   }
 
-  playTrack(track: Track) {
-    if (this._currentTrack.value?.id === track.id) {
-       // If same track, just play if paused
-       if (this.audio.paused) {
-           this.audio.play().catch(e => console.error('Play error:', e));
-       }
-       return;
-    }
-    
-    this._currentTrack.next(track);
-    if (track.audioUrl) {
-       this.audio.src = track.audioUrl;
-       this.audio.load();
-       this.audio.play().catch(e => console.error('Play error:', e));
-    }
+  /** Reemplaza la cola y arranca. Sin `start`, la cola decide por dónde empezar. */
+  play(tracks: Track[], start?: number) {
+    if (!tracks.length) return;
+    this.queue.load(tracks, start);
+    this.playCurrent();
   }
 
   togglePlay() {
-    if (!this.audio.src) return;
-    
-    if (this.audio.paused) {
-      this.audio.play().catch(e => console.error('Play error:', e));
-    } else {
-      this.audio.pause();
+    if (!this.currentTrack()) return;
+    if (this.audio.paused) this.resume();
+    else this.audio.pause();
+  }
+
+  next() {
+    this.skip(1);
+  }
+
+  /** Vuelve al tema anterior, o al principio si ya pasaron unos segundos. */
+  prev() {
+    if (this.audio.currentTime > RESTART_AFTER_SECONDS || !this.queue.prev()) {
+      this.audio.currentTime = 0;
+      return;
     }
+    this.playCurrent();
   }
-  
-  seek(time: number) {
-    this.audio.currentTime = time;
+
+  skip(steps: number) {
+    if (this.queue.skip(steps)) this.playCurrent();
   }
-  
+
+  toggleShuffle() {
+    this.queue.toggleShuffle();
+    this.syncQueue();
+  }
+
   setVolume(volume: number) {
-      this.audio.volume = Math.max(0, Math.min(1, volume));
+    this.audio.volume = volume;
+    this.volume.set(volume);
+  }
+
+  private playCurrent() {
+    const track = this.queue.current;
+    if (!track) return;
+    this.syncQueue();
+    this.error.set(null);
+    this.progress.set(0);
+    this.duration.set(track.duration ?? 0);
+    this.audio.src = track.audioUrl;
+    this.resume();
+  }
+
+  private resume() {
+    // Si se cambia de tema antes de que arranque, play() se rechaza: no es un error
+    this.audio.play().catch(() => {});
+  }
+
+  private syncQueue() {
+    this.currentTrack.set(this.queue.current);
+    this.upcoming.set(this.queue.upcoming);
+    this.isShuffled.set(this.queue.isShuffled);
   }
 }
