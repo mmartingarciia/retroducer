@@ -39,8 +39,7 @@ SetupPortal::SetupPortal() {
 void SetupPortal::begin(const std::string& name, const std::string& password, const std::string& error) {
     WiFi.mode(WIFI_STA);
     page = setupPage(findNetworks(), error);
-    isReceived = false;
-    receivedAt = 0;
+    isReceived = isAnswering = false;
     WiFi.mode(WIFI_AP);
     WiFi.softAP(name.c_str(), password.c_str());
     dns.start(53, "*", WiFi.softAPIP());
@@ -56,11 +55,13 @@ void SetupPortal::end() {
 bool SetupPortal::update(WifiCredentials& answer) {
     dns.processNextRequest();
     if (!isReceived) return false;
-    if (!receivedAt) receivedAt = millis() | 1;
+    if (!isAnswering) {
+        isAnswering = true;
+        receivedAt = millis();
+    }
     if (millis() - receivedAt < LAST_PAGE_MS) return false;
     answer = received;
-    isReceived = false;
-    receivedAt = 0;
+    isReceived = isAnswering = false;
     return true;
 }
 

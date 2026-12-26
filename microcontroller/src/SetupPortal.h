@@ -30,5 +30,6 @@ private:
     std::string page;
     WifiCredentials received;          // written by the server's task before setting isReceived
     std::atomic<bool> isReceived{false};
+    bool isAnswering = false;
     uint32_t receivedAt = 0;
 };
