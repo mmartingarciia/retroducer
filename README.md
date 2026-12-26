@@ -6,7 +6,7 @@ Reproductor de música de bolsillo basado en un **ESP32**, que suena sin interne
 |---|---|---|
 | `webapp/` | Biblioteca, reproductor y vista del dispositivo (Angular 21, Tailwind) | Funciona |
 | `backend/` | Lee los FLAC, los sirve y los pasa al aparato (Node, Express) | Funciona |
-| `microcontroller/` | Firmware del ESP32 (C++, PlatformIO) | Recién empieza: lee el encoder |
+| `microcontroller/` | Firmware del ESP32 (C++, PlatformIO) | En camino: lee la microSD y el encoder |
 | `docs/bom.md` | Lista de compras y decisiones de hardware | |
 
 ## Cómo levantarlo
@@ -86,7 +86,7 @@ Guarda lo que recibe en `backend/device/simulated-sd/`, que no se sube al reposi
 
 ### Firmware
 
-Por ahora solo lee el encoder y escribe por el puerto serie lo que hacés con él. Los pines están en `microcontroller/src/Pins.h`.
+Por ahora escribe por el puerto serie los álbumes de la microSD y lo que hacés con el encoder. Todavía no suena ni recibe música. Los pines están en `microcontroller/src/Pins.h`.
 
 ```bash
 cd microcontroller

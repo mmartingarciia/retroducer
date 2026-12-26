@@ -1,9 +1,13 @@
 #include <Arduino.h>
 
-#include "Encoder.h"
+#include <Library.h>
 
-// For now it only prints what the wheel does, to check the wiring.
+#include "Encoder.h"
+#include "SdCard.h"
+
+// For now it only prints the albums and what the wheel does, to check the wiring.
 Encoder encoder;
+Library library(SdCard::ROOT);
 
 const char* nameOf(Gesture gesture) {
     switch (gesture) {
@@ -21,6 +25,12 @@ void setup() {
     Serial.begin(115200);
     encoder.begin();
     Serial.println("Retroducer");
+
+    if (!SdCard::begin()) Serial.println("No SD card");
+    library.load();
+    for (const Album& album : library.albums()) {
+        Serial.printf("%s - %s (%u)\n", album.artist.c_str(), album.title.c_str(), album.trackCount);
+    }
 }
 
 void loop() {
