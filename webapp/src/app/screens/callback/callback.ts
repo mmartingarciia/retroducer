@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { SpotifyService } from '../../core/services/spotify.service';
+import { SpotifyService } from '../../services/spotify.service';
 
 @Component({
     selector: 'app-callback',

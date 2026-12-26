@@ -1,17 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-
-export interface PlaylistTrack {
-    id: string; // Spotify ID
-    name: string;
-    artist: string;
-    album: string;
-    cover?: string;
-    addedAt: number;
-    // Local file linkage
-    localFile?: File;
-    status: 'missing' | 'linked' | 'uploaded';
-}
+import type { PlaylistTrack } from '../types/playlist-track';
 
 @Injectable({
     providedIn: 'root'

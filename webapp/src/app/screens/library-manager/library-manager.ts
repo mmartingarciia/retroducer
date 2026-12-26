@@ -2,8 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http'; // Still needed? Maybe not if fully moved
 import { FormsModule } from '@angular/forms';
-import { PlaylistService, PlaylistTrack } from '../../core/services/playlist.service';
-import { EspService } from '../../core/services/esp.service';
+import { PlaylistService } from '../../services/playlist.service';
+import type { PlaylistTrack } from '../../types/playlist-track';
+import { EspService } from '../../services/esp.service';
 
 @Component({
   selector: 'app-library-manager',

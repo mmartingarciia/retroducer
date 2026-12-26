@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { Track } from './local-audio.service';
+import type { Track } from '../types/track';
 
 @Injectable({
   providedIn: 'root'

@@ -2,34 +2,9 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, BehaviorSubject } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
-
-export interface Track {
-  id: string;
-  filename: string;      // relative path from library root (for audio URL)
-  title: string;
-  artist: string;
-  album: string;
-  year: number | null;
-  trackNumber: number | null;
-  duration: number | null; // seconds
-  cover: string | null;    // base64 data URL or null
-  // Derived
-  audioUrl?: string;
-}
-
-export interface Album {
-  id: string;
-  title: string;
-  artist: string;
-  year: number | null;
-  cover: string | null;
-  tracks: Track[];
-}
-
-export interface LibraryResponse {
-  albums: Album[];
-  tracks: Track[];
-}
+import type { Album } from '../types/album';
+import type { LibraryResponse } from '../types/library';
+import type { Track } from '../types/track';
 
 @Injectable({
   providedIn: 'root'

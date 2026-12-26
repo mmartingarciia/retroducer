@@ -14,7 +14,7 @@ interface QueueFile {
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-<div class="p-8 lg:p-12 text-white min-h-full">
+<div class="p-8 lg:p-12 text-white min-h-full bg-background rounded-t-panel">
   <!-- Header -->
   <header class="mb-12">
     <h1 class="font-headline text-5xl font-extrabold tracking-tighter mb-2 text-white">Subir archivos</h1>

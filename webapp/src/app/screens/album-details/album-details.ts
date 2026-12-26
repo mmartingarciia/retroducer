@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { SpotifyService } from '../../core/services/spotify.service';
-import { PlaylistService } from '../../core/services/playlist.service';
+import { SpotifyService } from '../../services/spotify.service';
+import { PlaylistService } from '../../services/playlist.service';
 
 @Component({
   selector: 'app-album-details',

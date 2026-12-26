@@ -2,18 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, map, timeout } from 'rxjs/operators';
-
-export interface EspStatus {
-    connected: boolean;
-    freeSpace?: number;
-    totalSpace?: number;
-    ip?: string;
-}
-
-export interface EspFile {
-    name: string;
-    size: number;
-}
+import type { EspStatus } from '../types/esp';
 
 @Injectable({
     providedIn: 'root'
@@ -61,7 +50,7 @@ export class EspService {
     }
 
     checkConnection(): Observable<boolean> {
-        const url = `http://${this._ip.value}/status`;
+        const url = `http://${this._ip.value}/api/status`;
         return this.http.get(url).pipe(
             timeout(3000), // 3s timeout
             map((res: any) => {

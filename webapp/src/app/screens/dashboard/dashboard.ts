@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { SpotifyService } from '../../core/services/spotify.service';
-import { EspService } from '../../core/services/esp.service';
+import { SpotifyService } from '../../services/spotify.service';
+import { EspService } from '../../services/esp.service';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
