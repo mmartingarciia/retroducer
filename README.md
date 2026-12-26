@@ -6,7 +6,7 @@ Reproductor de música de bolsillo basado en un **ESP32**, que suena sin interne
 |---|---|---|
 | `webapp/` | Biblioteca, reproductor y vista del dispositivo (Angular 21, Tailwind) | Funciona |
 | `backend/` | Lee los FLAC, los sirve y los pasa al aparato (Node, Express) | Funciona |
-| `microcontroller/` | Firmware del ESP32 (C++, PlatformIO) | Falta adaptarlo: es una prueba vieja |
+| `microcontroller/` | Firmware del ESP32 (C++, PlatformIO) | Recién empieza: lee el encoder |
 | `docs/bom.md` | Lista de compras y decisiones de hardware | |
 
 ## Cómo levantarlo
@@ -84,4 +84,14 @@ Guarda lo que recibe en `backend/device/simulated-sd/`, que no se sube al reposi
 - La salida es solo Bluetooth.
 - Se conecta al WiFi de la casa para recibir música. Si no encuentra una red conocida, crea la suya para configurarlo.
 
-El firmware actual todavía no hace nada de esto: solo crea su propia red y recibe archivos sueltos.
+### Firmware
+
+Por ahora solo lee el encoder y escribe por el puerto serie lo que hacés con él. Los pines están en `microcontroller/src/Pins.h`.
+
+```bash
+cd microcontroller
+pio test -e native   # pruebas en la compu, sin la placa
+pio run              # compilar
+pio run -t upload    # pasarlo a la placa
+pio device monitor   # ver lo que escribe
+```
