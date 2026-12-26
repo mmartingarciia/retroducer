@@ -92,23 +92,17 @@ def row(images, title, gap=50):
     return sheet
 
 
-def stack(sheets, name):
-    im = Image.new("RGB", (max(s.width for s in sheets), sum(s.height for s in sheets)), BG)
-    y = 0
-    for s in sheets:
-        im.paste(s, (0, y))
-        y += s.height
-    im.save(os.path.join(OUT, name))
+data = json.load(open(os.path.join(OUT, "reproductor.json")))
+m, size = data["meshes"], data["size"]
+title = f'{size["largo"]:.1f} x {size["alto"]:.1f} x {size["grosor"]:.1f} mm'.replace(".", ",")
 
+whole = {p: 0 for p in m}
+row([draw(m, whole, camera()), draw(m, whole, camera(left=True))], title).save(os.path.join(OUT, "vista-cerrado.png"))
 
-closed, exploded = [], []
-for name, label in [("c-114", 'Pantalla de 1,14"'), ("c-19", 'Pantalla de 1,9"')]:
-    data = json.load(open(os.path.join(OUT, name + ".json")))
-    m, s = data["meshes"], data["size"]
-    title = f'{label}: {s["largo"]:.1f} x {s["alto"]:.1f} x {s["grosor"]:.1f} mm'.replace(".", ",")
-    whole = {p: 0 for p in m}
-    closed.append(row([draw(m, whole, camera()), draw(m, whole, camera(left=True))], title))
-    lift = dict(bateria=0, lector_sd=0, cargador=0, encoder=26, placa=26, carcasa=58, perilla=78)
-    exploded.append(row([draw(m, {p: lift[p] for p in m}, camera(), 6)], title))
-stack(closed, "vistas-cerrado.png")
-stack(exploded, "vistas-desarmado.png")
+lift = dict(tapa=-14, bateria=0, lector_sd=0, encoder=24, placa=24, carcasa=52, tuerca=68, perilla=78)
+row([draw(m, lift, camera())], title).save(os.path.join(OUT, "vista-desarmado.png"))
+
+# Dadas vuelta, para ver los soportes de adentro del frente y los tornillos de la tapa
+from_back = camera() * np.array([1, -1, -1])
+row([draw(m, {p: 0}, from_back) for p in ("carcasa", "tapa")], "Frente por dentro y tapa por fuera").save(
+    os.path.join(OUT, "vista-dorso.png"))

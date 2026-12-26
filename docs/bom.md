@@ -10,15 +10,15 @@ Precios sin envío, vistos el 26/12/2026: cambian seguido y conviene revisarlos 
 | Pieza | Opción | Medidas | En Argentina (pesos) | Afuera (dólares) |
 |---|---|---|---|---|
 | ESP32 con pantalla | LilyGO T-Display, 1,14" color | 51,5 x 25 x 8,5 mm | 34.300 en [Tiendamia](https://tiendamia.com/ar/producto?amz=B099MPFJ9M), 42.000 a 47.000 en [Mercado Libre](https://articulo.mercadolibre.com.ar/MLA-1381350338-modulo-desarrollo-ttgo-lilygo-esp32-114p-usb-c-wifi-4mb-_JM) | 8 a 22, [AliExpress](https://www.aliexpress.us/item/2251832862647579.html) |
-| Encoder con clic | EC11 vertical, **sin plaquita** (no el KY-040) | cuerpo 11,7 x 12 x 4,5 mm más pines; eje a cortar a 12 mm | 2.800 a 8.500 en [Mercado Libre](https://listado.mercadolibre.com.ar/encoder-rotativo-pulsador) | sin cotizar |
-| Perilla | 20 mm de diámetro, para eje de 6 mm | a elegir | sin cotizar | |
+| Encoder con clic | EC11 vertical, **sin plaquita** (no el KY-040), con rosca M7 y tuerca | cuerpo 11,7 x 12 x 4,5 mm más pines; eje a cortar a 12 mm | 2.800 a 8.500 en [Mercado Libre](https://listado.mercadolibre.com.ar/encoder-rotativo-pulsador) | sin cotizar |
+| Perilla | Se imprime con la carcasa | 20 mm de diámetro | | |
 | Módulo microSD | Uno chico que se alimente con 3,3 V | 25,4 x 22,8 x 3,5 mm (Adafruit 4682) | 7.050 en [Robopic-s](https://www.robopics.com.ar/modulos-arduino/modulo-lector-de-tarjeta-microsd), confirmar que ande con 3,3 V | 1 a 3,5, [Adafruit](https://www.adafruit.com/product/4682) |
 | Batería | LiPo 503450, 1000 mAh, **con protección** | 5 x 34 x 50 mm | 14.900 a 15.900 en [Mercado Libre](https://listado.mercadolibre.com.ar/bateria-3.7v-1000mah), 25.900 en [Todopilas](https://todopilas.com.ar/producto/ME1240) | 5 a 13, [AliExpress](https://www.aliexpress.us/item/2251832681008950.html) |
 | Lector USB de microSD | Cualquiera USB 3.0, para cargar mucho junto desde la compu | | 8.800 a 20.000 en [Mercado Libre](https://listado.mercadolibre.com.ar/lector-micro-sd-usb-3.0) | |
 | microSD | 32 GB de marca conocida | | sin cotizar | |
-| Llave de encendido | Deslizante, chica, en el cable de la batería | | sin cotizar | |
+| Tornillos de la tapa | 2, M2 x 8, autorroscantes, cabeza fresada | | sin cotizar | |
 
-Sin la perilla, la microSD, la llave ni los envíos, son entre **68.000 y 108.000 pesos** comprando acá.
+Sin la microSD, los tornillos, la impresión ni los envíos, son entre **68.000 y 108.000 pesos** comprando acá.
 
 Cómo entra todo en la carcasa: `design/build.sh` arma el modelo 3D con estas medidas (79,5 x 41,6 x 18,2 mm, más la perilla).
 
@@ -47,6 +47,7 @@ M5StickC Plus2 trae todo en uno, pero el fabricante marca un kit con esa placa c
 
 - **Carga por cable:** el USB-C de esta placa pasa por un conversor a puerto serie, así que no sería más rápido que el WiFi. Para cargar mucho de una vez, lo rápido es poner la microSD en la compu.
 - **Memoria:** la T-Display no tiene PSRAM. Decodificar FLAC y mandar Bluetooth a la vez puede quedar justo. Plan B: que la compu convierta a WAV de 16 bits y 44,1 kHz, que no hay que decodificar (unos 10 MB por minuto, cerca de 50 horas en 32 GB).
+- **Apagado:** sin llave; se apaga manteniendo apretado el encoder y se prende tocándolo. Dormida, la placa sigue gastando: [DONE.LAND](https://done.land/components/microcontroller/families/esp/esp32/developmentboards/esp32s/t-display/programming/usingesphome/addingdeepsleep/) habla de 0,37 mA, y unos 2 mA más si se despierta con un botón. Con 1000 mAh serían entre 2 semanas y 3 meses, sin contar el lector microSD. Hay que medirlo.
 - **Pines:** la pantalla ocupa 4, 5, 16, 18, 19 y 23. El firmware actual usa 5, 18, 19 y 23 para la SD y el 4 para un LED: hay que cambiarlos.
 
 ## Fuentes

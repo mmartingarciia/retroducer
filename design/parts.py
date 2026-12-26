@@ -3,6 +3,7 @@
 Cada función devuelve la pieza con el frente hacia +Z. PENDING lista lo que
 ninguna ficha dice y hay que medir con la pieza en la mano.
 """
+import math
 import os
 import Part
 from FreeCAD import Matrix, Vector as V
@@ -11,9 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 PENDING = [
     "T-Display: dónde cae la imagen dentro del vidrio (se supone centrada)",
-    "Placa de 1,9\": alto total, lugar de la pantalla y del USB-C",
     "Lector microSD: alto del zócalo por separado (la ficha da 3,5 mm en total)",
-    "Perilla: a elegir; el eje del EC11 hay que cortarlo",
+    "Encoder: que el cuello traiga rosca M7 y tuerca; el eje hay que cortarlo",
 ]
 
 
@@ -33,42 +33,26 @@ class TDisplay:
     GLASS = (10.65, 42.65, 17.6)          # desde, hasta, ancho
     GLASS_Y = -0.06                       # centro respecto del eje de la placa
     IMAGE = (24.912, 14.864)
-    BUTTONS = [(3.45, -8.09), (3.29, 8.4)]  # centros
+    BOOT = (3.29, 8.4)                    # GPIO0, el de programar
+    PCB = 1.01
 
     @staticmethod
     def shape():
+        cache = os.path.join(HERE, "vendor", "T-Display.brep")   # leer el STEP tarda medio minuto
         s = Part.Shape()
+        if os.path.exists(cache):
+            s.read(cache)
+            return s
         s.read(os.path.join(HERE, "vendor", "T-Display.step"))
 
         def is_header(b):
             return b.ZLength > 8.4 or b.ZMin < -5
 
-        solids = [q for q in s.Solids if not is_header(q.BoundBox)]
-        c = Part.makeCompound(solids)
         # El modelo mira hacia -Z y su largo va en Y.
-        return c.transformGeometry(Matrix(0, 1, 0, 0, 1, 0, 0, 12.58, 0, 0, -1, 0))
-
-
-class Ideaspark19:
-    """ideaspark ESP32 1,9". Largo y ancho del manual no oficial; el alto está PENDIENTE.
-
-    El alto supuesto suma pantalla (1,43), placa de 1,6 y módulo ESP32-WROOM-32 (3,1).
-    """
-    LENGTH, WIDTH = 63.8, 31.5
-    LCD = (49.72, 25.8, 1.43)
-    IMAGE = (42.72, 22.695)
-    PCB, WROOM = 1.6, (25.5, 18.0, 3.1)
-    LCD_TOP, BACK = 1.6 + 1.43, 3.1
-
-    @classmethod
-    def shape(cls):
-        l, w, h = cls.LCD
-        a, b, c = cls.WROOM
-        return Part.makeCompound([
-            box(0, -cls.WIDTH / 2, 0, cls.LENGTH, cls.WIDTH, cls.PCB),
-            box((cls.LENGTH - l) / 2, -w / 2, cls.PCB, l, w, h),
-            box(cls.LENGTH - a, -b / 2, -c, a, b, c),
-        ])
+        c = Part.makeCompound([q for q in s.Solids if not is_header(q.BoundBox)])
+        c = c.transformGeometry(Matrix(0, 1, 0, 0, 1, 0, 0, 12.58, 0, 0, -1, 0))
+        c.exportBrep(cache)
+        return c
 
 
 class Encoder:
@@ -79,6 +63,18 @@ class Encoder:
     NECK_D, NECK = 7.0, 7.0
     SHAFT_D, SHAFT = 6.0, 20.0
     TRAVEL = 0.5
+    NUT, NUT_H = 11.0, 2.0                # hexagonal M7x0,75, entre caras
+    WASHER_D, WASHER_H = 12.0, 0.5
+
+    @classmethod
+    def nut(cls):
+        """Arandela y tuerca, apoyadas en Z = 0."""
+        r = cls.NUT / 2 / math.cos(math.radians(30))
+        points = [V(r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), cls.WASHER_H)
+                  for a in range(0, 361, 60)]
+        hexagon = Part.Face(Part.makePolygon(points)).extrude(V(0, 0, cls.NUT_H))
+        s = Part.makeCylinder(cls.WASHER_D / 2, cls.WASHER_H).fuse(hexagon)
+        return s.cut(Part.makeCylinder(cls.NECK_D / 2, 10, V(0, 0, -1)))
 
     @classmethod
     def shape(cls, shaft=SHAFT):
@@ -105,27 +101,18 @@ class Battery:
 
 
 class MicroSD:
-    """Adafruit 4682. Plaqueta del plano oficial; alto total 3,5. La tarjeta sale hacia +X."""
+    """Adafruit 4682. Plaqueta del plano oficial; alto total 3,5. La tarjeta entra desde +X."""
     LENGTH, WIDTH, HEIGHT, PCB = 22.86, 25.4, 3.5, 1.6
     SOCKET = (6.73, 21.85, -6.99, 7.06)   # x desde, x hasta, y desde, y hasta
-    CARD_Y, CARD_END = -1.2, 22.9          # centro de la tarjeta y hasta dónde llega puesta
-    CARD = (15.0, 11.0, 1.0)
+    HOLES, HOLE_D = [(20.32, 10.16), (20.32, -10.16)], 2.5
+    HEADER_X = 2.54                        # fila donde se sueldan los cables
 
     @classmethod
     def shape(cls):
         x0, x1, y0, y1 = cls.SOCKET
+        pcb = box(0, -cls.WIDTH / 2, 0, cls.LENGTH, cls.WIDTH, cls.PCB)
+        for x, y in cls.HOLES:
+            pcb = pcb.cut(Part.makeCylinder(cls.HOLE_D / 2, 5, V(x, y, -1)))
         return Part.makeCompound([
-            box(0, -cls.WIDTH / 2, 0, cls.LENGTH, cls.WIDTH, cls.PCB),
+            pcb,
             box(x0, y0, cls.PCB, x1 - x0, y1 - y0, cls.HEIGHT - cls.PCB)])
-
-
-class Charger:
-    """Cargador TP4056 USB-C con protección (HW-373). El conector sale hacia -Y."""
-    LENGTH, WIDTH, HEIGHT, PCB = 28.0, 17.0, 5.6, 1.6
-    USB = (8.94, 7.3, 3.2)
-
-    @classmethod
-    def shape(cls):
-        a, b, c = cls.USB
-        return Part.makeCompound([box(0, 0, 0, cls.WIDTH, cls.LENGTH, cls.PCB),
-                                  box((cls.WIDTH - a) / 2, -1, cls.PCB, a, b, c)])
