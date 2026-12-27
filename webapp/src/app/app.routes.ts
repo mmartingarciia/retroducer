@@ -14,6 +14,7 @@ import { LikedTracks } from './screens/spotify/liked-tracks';
 import { PlaylistDetail } from './screens/spotify/playlist-detail';
 import { Playlists } from './screens/spotify/playlists';
 import { SavedAlbums } from './screens/spotify/saved-albums';
+import { SpotifySearch } from './screens/spotify/search';
 import { SpotifyAccount } from './screens/spotify/account';
 
 export const routes: Routes = [
@@ -32,6 +33,7 @@ export const routes: Routes = [
   { path: 'spotify/albums/:id', component: SpotifyAlbumDetail },
   { path: 'spotify/artists', component: FollowedArtists },
   { path: 'spotify/artists/:id', component: SpotifyArtistDetail },
+  { path: 'spotify/search', component: SpotifySearch },
   { path: 'spotify/account', component: SpotifyAccount },
   { path: 'callback', component: Callback },
   { path: '**', redirectTo: '' },

@@ -1,19 +1,16 @@
 import { Component, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import type { RemoteList } from '../../services/spotify/remote-list';
 import { SpotifyAuthService } from '../../services/spotify/spotify-auth.service';
 import { PillButton } from '../pill-button';
+import { ConnectFirst } from './connect-first';
 
 /** Avisa si falta conectar la cuenta, o si la lista está llegando, falló o está vacía. */
 @Component({
   selector: 'app-list-status',
-  imports: [PillButton, RouterLink],
+  imports: [ConnectFirst, PillButton],
   template: `
     @if (!auth.isConnected()) {
-      <p>
-        Primero
-        <a routerLink="/spotify/account" class="font-semibold underline">conectá tu cuenta</a>.
-      </p>
+      <app-connect-first />
     } @else if (list().error(); as error) {
       <p role="alert" class="mb-4">{{ error }}</p>
       <app-pill-button class="mb-6" label="Reintentar" icon="refresh" (click)="list().load()" />

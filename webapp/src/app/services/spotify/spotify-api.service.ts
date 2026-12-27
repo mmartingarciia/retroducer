@@ -13,6 +13,7 @@ import type {
   SpotifyFullAlbum,
   SpotifyTrack,
 } from '../../types/spotify';
+import type { SpotifyResults } from '../../types/spotify-results';
 import type { Track } from '../../types/track';
 import {
   toAlbum,
@@ -25,8 +26,9 @@ import { SpotifyAuthService } from './spotify-auth.service';
 
 const API_URL = 'https://api.spotify.com/v1';
 const PAGE_SIZE = 50;
-/** Para los álbumes de un artista Spotify no entrega más por página. */
+/** Al buscar y para los álbumes de un artista, Spotify no entrega más por página. */
 const SMALL_PAGE_SIZE = 10;
+const MAX_QUERY_LENGTH = 250;
 const ATTEMPTS = 4;
 const RETRY_AFTER_MS = 700;
 
@@ -106,6 +108,24 @@ export class SpotifyApiService {
     for await (const items of this.getPages<{ item: SpotifyTrack | null }>(path)) {
       yield toTracks(items.map(({ item }) => item));
     }
+  }
+
+  /**
+   * Busca en todo Spotify; no entrega más de 10 de cada tipo. Las playlists van apagadas: en una
+   * app personal como esta, Spotify solo da los temas de las propias.
+   */
+  async search(query: string): Promise<SpotifyResults> {
+    const q = encodeURIComponent(query.slice(0, MAX_QUERY_LENGTH));
+    const { tracks, albums, playlists } = await this.get<{
+      tracks: SpotifyPage<SpotifyTrack | null>;
+      albums: SpotifyPage<SpotifyAlbum | null>;
+      playlists: SpotifyPage<SpotifyPlaylist | null>;
+    }>(`/search?type=track,album,playlist&limit=${SMALL_PAGE_SIZE}&q=${q}`);
+    return {
+      tracks: toTracks(tracks.items),
+      albums: albums.items.flatMap((album) => (album ? [toAlbumInfo(album)] : [])),
+      playlists: playlists.items.flatMap((item) => (item ? [toPlaylist(item, false)] : [])),
+    };
   }
 
   async startPlayback(deviceId: string, uri: string, positionMs: number) {

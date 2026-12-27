@@ -157,4 +157,20 @@ describe('SpotifyApiService', () => {
     const error = await reading.catch((reason) => reason);
     expect(api.describe(error)).toContain('volvé a conectar');
   });
+
+  it('busca en todo Spotify y saltea los resultados vacíos', async () => {
+    const searching = api.search('la & el');
+    await settle();
+    http
+      .expectOne((request) => request.url.endsWith('&limit=10&q=la%20%26%20el'))
+      .flush({
+        tracks: { items: [track('uno', { album })], next: null },
+        albums: { items: [album, null], next: null },
+        playlists: { items: [null], next: null },
+      });
+    const results = await searching;
+    expect(results.tracks.map((t) => t.title)).toEqual(['uno']);
+    expect(results.albums.map((a) => [a.title, a.tracks])).toEqual([['Disco', undefined]]);
+    expect(results.playlists).toEqual([]);
+  });
 });

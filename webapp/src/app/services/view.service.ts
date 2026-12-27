@@ -8,14 +8,18 @@ interface AppView {
   id: string;
   label: string;
   disabled?: boolean;
+  search: { path: string; placeholder: string };
   /** Secciones del panel; la primera es la que se abre al entrar. */
   links: { path: string; label: string }[];
 }
+
+const LOCAL_SEARCH = { path: '/search', placeholder: 'Buscar en mi música' };
 
 const VIEWS: AppView[] = [
   {
     id: 'local',
     label: 'Mi música',
+    search: LOCAL_SEARCH,
     links: [
       { path: '/albums', label: 'Álbumes' },
       { path: '/artists', label: 'Artistas' },
@@ -25,6 +29,7 @@ const VIEWS: AppView[] = [
   {
     id: 'spotify',
     label: 'Spotify',
+    search: { path: '/spotify/search', placeholder: 'Buscar en Spotify' },
     links: [
       { path: '/spotify/playlists', label: 'Playlists' },
       { path: '/spotify/liked', label: 'Me gusta' },
@@ -33,7 +38,13 @@ const VIEWS: AppView[] = [
       { path: '/spotify/account', label: 'Cuenta' },
     ],
   },
-  { id: 'device', label: 'Dispositivo', links: [{ path: '/device', label: 'Álbumes' }] },
+  {
+    id: 'device',
+    label: 'Dispositivo',
+    // Busca en tu música, que es lo que se le puede pasar
+    search: LOCAL_SEARCH,
+    links: [{ path: '/device', label: 'Álbumes' }],
+  },
 ];
 
 /** Las vistas principales de la app y cuál está abierta, según la dirección. */
@@ -51,8 +62,14 @@ export class ViewService {
   readonly views = VIEWS;
   readonly current = computed(
     () =>
-      VIEWS.find((view) => view.links.some((link) => this.url().startsWith(link.path))) ?? VIEWS[0],
+      VIEWS.find((view) =>
+        [view.search, ...view.links].some(({ path }) => this.url().startsWith(path)),
+      ) ?? VIEWS[0],
   );
+
+  isSearch(url: string): boolean {
+    return VIEWS.some((view) => view.search.path === url.split('?')[0]);
+  }
 
   open(id: string) {
     const view = VIEWS.find((v) => v.id === id);
