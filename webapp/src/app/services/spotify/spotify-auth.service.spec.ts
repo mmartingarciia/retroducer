@@ -17,19 +17,7 @@ describe('SpotifyAuthService', () => {
     return TestBed.inject(SpotifyAuthService);
   }
 
-  beforeEach(() => {
-    // El entorno de las pruebas no trae uno
-    const saved = new Map<string, string>();
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => saved.get(key) ?? null,
-      setItem: (key: string, value: string) => saved.set(key, value),
-      removeItem: (key: string) => saved.delete(key),
-    });
-  });
-  afterEach(() => {
-    http.verify();
-    vi.unstubAllGlobals();
-  });
+  afterEach(() => http.verify());
 
   it('conecta la cuenta con el código que manda Spotify', async () => {
     const auth = create();

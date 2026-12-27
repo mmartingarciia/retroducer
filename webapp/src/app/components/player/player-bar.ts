@@ -32,6 +32,15 @@ import { VolumeSlider } from './volume-slider';
         <div class="min-w-0 md:self-end">
           <p class="truncate font-title text-lg md:text-3xl">{{ track.title }}</p>
           <p class="truncate opacity-80">{{ player.error() ?? subtitle() }}</p>
+          @if (track.link; as link) {
+            <a
+              class="text-sm font-semibold underline underline-offset-2"
+              target="_blank"
+              rel="noopener"
+              [href]="link"
+              >Abrir en Spotify</a
+            >
+          }
           <p class="text-sm font-semibold tabular-nums md:hidden">{{ time() }}</p>
         </div>
 

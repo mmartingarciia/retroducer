@@ -5,7 +5,8 @@ import { formatTime } from '../utils/format-time';
 /** Fila de un tema. El clic se escucha directo en <app-track-row>. */
 @Component({
   selector: 'app-track-row',
-  host: { class: 'block' },
+  // Las filas que no se ven no se dibujan: hay listas de miles de temas
+  host: { class: 'block [content-visibility:auto] [contain-intrinsic-size:auto_4.5rem]' },
   template: `
     <button
       type="button"

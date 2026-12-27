@@ -7,6 +7,7 @@ import { Search } from './screens/library/search';
 import { Tracks } from './screens/library/tracks';
 import { Device } from './screens/device/device';
 import { Callback } from './screens/callback/callback';
+import { LikedTracks } from './screens/spotify/liked-tracks';
 import { SpotifyAccount } from './screens/spotify/account';
 
 export const routes: Routes = [
@@ -18,6 +19,7 @@ export const routes: Routes = [
   { path: 'tracks', component: Tracks },
   { path: 'search', component: Search },
   { path: 'device', component: Device },
+  { path: 'spotify/liked', component: LikedTracks },
   { path: 'spotify/account', component: SpotifyAccount },
   { path: 'callback', component: Callback },
   { path: '**', redirectTo: '' },

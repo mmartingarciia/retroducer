@@ -1,12 +1,24 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import type { Track } from '../types/track';
+import type { AudioSource } from './audio/audio-source';
+import { LocalSource } from './audio/local-source';
+import { SpotifySource } from './audio/spotify-source';
 import { Queue } from './queue';
 
 const RESTART_AFTER_SECONDS = 3;
 
+/** La cola y los controles. El sonido sale de una fuente distinta según de dónde es el tema. */
 @Injectable({ providedIn: 'root' })
 export class PlayerService {
-  private readonly audio = new Audio();
+  private readonly sources: Record<Track['source'], AudioSource> = {
+    local: inject(LocalSource),
+    spotify: inject(SpotifySource),
+  };
+  private active: AudioSource = this.sources.local;
+  /** Lo que falta para que se calle la fuente anterior: nunca suenan dos a la vez. */
+  private silence: Promise<void> = Promise.resolve();
+  private plays = 0;
+  private hasFinished = false;
   private readonly queue = new Queue<Track>();
 
   readonly currentTrack = signal<Track | null>(null);
@@ -19,12 +31,26 @@ export class PlayerService {
   readonly error = signal<string | null>(null);
 
   constructor() {
-    this.audio.addEventListener('timeupdate', () => this.progress.set(this.audio.currentTime));
-    this.audio.addEventListener('loadedmetadata', () => this.duration.set(this.audio.duration));
-    this.audio.addEventListener('play', () => this.isPlaying.set(true));
-    this.audio.addEventListener('pause', () => this.isPlaying.set(false));
-    this.audio.addEventListener('ended', () => this.next());
-    this.audio.addEventListener('error', () => this.error.set('No se pudo reproducir este tema'));
+    for (const source of Object.values(this.sources)) {
+      const ifActive =
+        <T extends unknown[]>(run: (...args: T) => void) =>
+        (...args: T) => {
+          if (source === this.active) run(...args);
+        };
+      source.listen({
+        onPlaying: ifActive((isPlaying) => this.isPlaying.set(isPlaying)),
+        onProgress: ifActive((seconds) => this.progress.set(seconds)),
+        onDuration: ifActive((seconds) => this.duration.set(seconds)),
+        onEnded: ifActive(() => {
+          this.hasFinished = true;
+          this.next();
+        }),
+        onError: ifActive((message) => {
+          this.error.set(message);
+          this.isPlaying.set(false);
+        }),
+      });
+    }
   }
 
   /** Reemplaza la cola y arranca. Sin `start`, la cola decide por dónde empezar. */
@@ -44,8 +70,13 @@ export class PlayerService {
 
   togglePlay() {
     if (!this.currentTrack()) return;
-    if (this.audio.paused) this.resume();
-    else this.audio.pause();
+    if (this.isPlaying()) {
+      this.active.pause();
+      return;
+    }
+    this.hasFinished = false;
+    this.error.set(null);
+    this.active.resume();
   }
 
   next() {
@@ -54,8 +85,8 @@ export class PlayerService {
 
   /** Vuelve al tema anterior, o al principio si ya pasaron unos segundos. */
   prev() {
-    if (this.audio.currentTime > RESTART_AFTER_SECONDS || !this.queue.prev()) {
-      this.audio.currentTime = 0;
+    if (this.progress() > RESTART_AFTER_SECONDS || !this.queue.prev()) {
+      this.seek(0);
       return;
     }
     this.playCurrent();
@@ -74,13 +105,14 @@ export class PlayerService {
   seek(seconds: number) {
     if (!this.currentTrack()) return;
     const time = Math.min(Math.max(seconds, 0), this.duration());
-    this.audio.currentTime = time;
+    this.hasFinished = false;
+    this.active.seek(time);
     this.progress.set(time);
   }
 
   setVolume(volume: number) {
     const level = Math.min(Math.max(volume, 0), 1);
-    this.audio.volume = level;
+    for (const source of Object.values(this.sources)) source.setVolume(level);
     this.volume.set(level);
   }
 
@@ -91,26 +123,30 @@ export class PlayerService {
       this.play(tracks);
       return;
     }
-    const finished = this.audio.ended;
     insert();
-    if (finished) this.next();
+    if (this.hasFinished) this.next();
     else this.syncQueue();
   }
 
-  private playCurrent() {
+  private async playCurrent() {
     const track = this.queue.current;
     if (!track) return;
     this.syncQueue();
     this.error.set(null);
     this.progress.set(0);
     this.duration.set(track.duration ?? 0);
-    this.audio.src = track.audioUrl;
-    this.resume();
-  }
+    this.isPlaying.set(true);
+    this.hasFinished = false;
 
-  private resume() {
-    // Si se cambia de tema antes de que arranque, play() se rechaza: no es un error
-    this.audio.play().catch(() => {});
+    const source = this.sources[track.source];
+    if (source !== this.active) {
+      this.silence = this.active.stop();
+      this.active = source;
+    }
+    // Mientras se callaba la otra pudieron pedir un tema distinto
+    const play = ++this.plays;
+    await this.silence;
+    if (play === this.plays) source.play(track);
   }
 
   private syncQueue() {

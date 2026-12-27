@@ -1,6 +1,7 @@
 export interface Track {
+  source: 'local' | 'spotify';
   id: string;
-  filename: string; // relative path from library root (for audio URL)
+  filename?: string; // solo los locales: ruta desde la carpeta de música
   title: string;
   artist: string;
   albumArtist?: string; // el del álbum: en la clásica, el compositor
@@ -11,5 +12,6 @@ export interface Track {
   trackNumber: number | null;
   duration: number | null; // seconds
   cover: string | null;
-  audioUrl: string;
+  audioUrl: string; // en Spotify, el uri
+  link?: string; // página del tema en Spotify
 }

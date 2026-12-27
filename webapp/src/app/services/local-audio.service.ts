@@ -53,9 +53,10 @@ export class LocalAudioService {
   }
 
   private withTrackUrls(track: Track): Track {
-    const path = track.filename.split(/[\\/]/).map(encodeURIComponent).join('/');
+    const path = track.filename!.split(/[\\/]/).map(encodeURIComponent).join('/');
     return {
       ...track,
+      source: 'local',
       cover: this.coverUrl(track.cover),
       audioUrl: `${API_BASE}/api/audio/${path}`,
     };
