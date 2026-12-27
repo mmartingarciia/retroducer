@@ -32,7 +32,9 @@ import { formatTime } from '../utils/format-time';
       @if (showArtist()) {
         <span class="hidden max-w-[40%] truncate text-muted md:block">{{ track().artist }}</span>
       }
-      <span class="w-12 shrink-0 text-right tabular-nums text-muted">{{ time() }}</span>
+      @if (showTime()) {
+        <span class="w-12 shrink-0 text-right tabular-nums text-muted">{{ time() }}</span>
+      }
     </button>
   `,
 })
@@ -42,6 +44,7 @@ export class TrackRow {
   readonly subtitle = input<string | null>(null);
   readonly active = input(false);
   readonly showArtist = input(true);
+  readonly showTime = input(true);
 
   protected readonly time = computed(() => formatTime(this.track().duration));
 }

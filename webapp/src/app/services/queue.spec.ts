@@ -103,4 +103,74 @@ describe('Queue', () => {
     expect(queue.current).toBeNull();
     expect(queue.next()).toBeNull();
   });
+
+  it('mover cambia lo que sigue y se conserva al poner y sacar el aleatorio', () => {
+    const queue = new Queue<string>();
+    queue.load(['a', 'b', 'c', 'd'], 0);
+    queue.move(3, 1);
+    expect(queue.upcoming).toEqual(['d', 'b', 'c']);
+    queue.toggleShuffle();
+    queue.toggleShuffle();
+    expect(queue.upcoming).toEqual(['d', 'b', 'c']);
+    expect(queue.next()).toBe('d');
+    expect(queue.prev()).toBe('a');
+  });
+
+  it('lo movido en aleatorio se pierde al sacarlo', () => {
+    const queue = new Queue<string>();
+    queue.load(['a', 'b', 'c', 'd'], 0);
+    queue.toggleShuffle();
+    queue.append(['x', 'y']);
+    queue.move(5, 1);
+    queue.move(2, 5);
+    queue.toggleShuffle();
+    expect(queue.upcoming.slice(2)).toEqual(['b', 'c', 'd']);
+    expect(queue.upcoming.slice(0, 2).sort()).toEqual(['x', 'y']);
+  });
+
+  it('después de mover, lo que se suma va tras lo ya sumado y antes que el resto', () => {
+    const queue = new Queue<string>();
+    queue.load(['a', 'b', 'c'], 0);
+    queue.append(['x', 'y']);
+    queue.move(1, 2); // entre los sumados
+    queue.append(['z']);
+    expect(queue.upcoming).toEqual(['y', 'x', 'z', 'b', 'c']);
+    queue.move(5, 2); // uno de la lista, entre los sumados
+    queue.append(['w']);
+    expect(queue.upcoming).toEqual(['y', 'c', 'x', 'z', 'w', 'b']);
+    queue.move(1, 6); // un sumado, al fondo
+    queue.append(['v']);
+    expect(queue.upcoming).toEqual(['c', 'x', 'z', 'w', 'v', 'b', 'y']);
+    queue.toggleShuffle();
+    expect(queue.upcoming.slice(0, 5)).toEqual(['c', 'x', 'z', 'w', 'v']);
+    queue.toggleShuffle();
+    expect(queue.upcoming).toEqual(['c', 'x', 'z', 'w', 'v', 'b', 'y']);
+  });
+
+  it('quita temas, y no vuelven al sacar el aleatorio', () => {
+    const queue = new Queue<string>();
+    queue.load(['a', 'b', 'c', 'd'], 1);
+    queue.append(['x', 'y']);
+    queue.remove(1);
+    queue.append(['z']);
+    expect(queue.upcoming).toEqual(['y', 'z', 'c', 'd']);
+    queue.toggleShuffle();
+    queue.remove(queue.upcoming.indexOf('c') + 1);
+    queue.toggleShuffle();
+    expect(queue.current).toBe('b');
+    expect(queue.upcoming).toEqual(['y', 'z', 'd']);
+    expect(queue.prev()).toBe('a');
+  });
+
+  it('no mueve ni quita lo que ya sonó, lo actual ni lo que no existe', () => {
+    const queue = new Queue<string>();
+    queue.load(['a', 'b', 'c'], 1);
+    for (const steps of [-1, 0, 2]) {
+      queue.move(steps, 1);
+      queue.move(1, steps);
+      queue.remove(steps);
+    }
+    expect(queue.current).toBe('b');
+    expect(queue.upcoming).toEqual(['c']);
+  });
 });

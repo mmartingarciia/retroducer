@@ -98,6 +98,17 @@ export class PlayerService {
     if (this.queue.skip(steps)) this.playCurrent();
   }
 
+  /** Cambia de lugar un tema de los que faltan: 1 es el que sigue. */
+  moveInQueue(from: number, to: number) {
+    this.queue.move(from, to);
+    this.syncQueue();
+  }
+
+  removeFromQueue(steps: number) {
+    this.queue.remove(steps);
+    this.syncQueue();
+  }
+
   toggleShuffle() {
     this.queue.toggleShuffle();
     this.syncQueue();
