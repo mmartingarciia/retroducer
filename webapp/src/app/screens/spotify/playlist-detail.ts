@@ -34,7 +34,7 @@ import { countLabel } from '../../utils/count-label';
           </div>
         </div>
         <app-list-status [list]="tracks()" empty="Esta playlist no tiene temas para reproducir." />
-        <app-track-list [tracks]="tracks().items()" [showAlbum]="true" />
+        <app-track-list [searchable]="true" [tracks]="tracks().items()" [showAlbum]="true" />
       </app-content-panel>
     } @else {
       <app-content-panel heading="Playlist" [canGoBack]="true">

@@ -20,7 +20,7 @@ import { countLabel } from '../../utils/count-label';
           <p class="text-muted">{{ count() }}</p>
         </div>
       }
-      <app-track-list [tracks]="liked.items()" [showAlbum]="true" />
+      <app-track-list [searchable]="true" [tracks]="liked.items()" [showAlbum]="true" />
     </app-content-panel>
   `,
 })

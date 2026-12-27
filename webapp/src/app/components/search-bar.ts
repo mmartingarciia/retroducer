@@ -8,6 +8,7 @@ import { Icon } from './icon';
   template: `
     <label
       class="flex h-11 items-center gap-2 rounded-full bg-cream px-4 focus-within:ring-2 focus-within:ring-ink"
+      [class]="outlined() ? 'border-2 border-ink' : ''"
     >
       <app-icon name="search" class="text-2xl" />
       <input
@@ -26,4 +27,6 @@ import { Icon } from './icon';
 export class SearchBar {
   readonly value = model('');
   readonly placeholder = input('Buscar');
+  /** Con borde, para que se distinga sobre el panel crema. */
+  readonly outlined = input(false);
 }

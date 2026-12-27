@@ -1,0 +1,41 @@
+import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { PlayerService } from '../services/player.service';
+import type { Track } from '../types/track';
+import { TrackList } from './track-list';
+
+const track = (title: string, artist: string) =>
+  ({ id: title, title, artist, composer: null, album: 'Disco', duration: 60 }) as Track;
+
+describe('TrackList', () => {
+  it('buscar solo cambia lo que se ve: la cola sigue con la lista completa', () => {
+    const play = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [{ provide: PlayerService, useValue: { play, currentTrack: signal(null) } }],
+    });
+    const fixture = TestBed.createComponent(TrackList);
+    const tracks = [track('Uno', 'Ana'), track('Canción', 'Beto'), track('Tres', 'Ana')];
+    fixture.componentRef.setInput('tracks', tracks);
+    fixture.componentRef.setInput('searchable', true);
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    const search = (text: string) => {
+      const field = page.querySelector('input')!;
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      return [...page.querySelectorAll<HTMLElement>('app-track-row')];
+    };
+
+    const rows = search('cancion');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toContain('2');
+    rows[0].click();
+    expect(play).toHaveBeenCalledWith(tracks, 1);
+
+    expect(search('disco')).toHaveLength(0);
+    expect(page.textContent).toContain('Ningún tema coincide');
+    expect(search('')).toHaveLength(3);
+  });
+});

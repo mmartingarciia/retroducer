@@ -19,7 +19,7 @@ import { LocalAudioService } from '../../services/local-audio.service';
             >{{ album.artist }}</a
           >
         </app-album-summary>
-        <app-track-list [tracks]="album.tracks" />
+        <app-track-list [searchable]="true" [tracks]="album.tracks" />
       </app-content-panel>
     } @else {
       <app-content-panel heading="Álbum" [canGoBack]="true">

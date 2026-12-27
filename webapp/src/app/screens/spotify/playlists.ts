@@ -1,28 +1,36 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ContentPanel } from '../../components/content-panel';
 import { PillButton } from '../../components/pill-button';
+import { SearchBar } from '../../components/search-bar';
 import { ListStatus } from '../../components/spotify/list-status';
 import { PlaylistGrid } from '../../components/spotify/playlist-grid';
 import { SpotifyAuthService } from '../../services/spotify/spotify-auth.service';
 import { SpotifyLibraryService } from '../../services/spotify/spotify-library.service';
 import type { Playlist } from '../../types/playlist';
+import { matchesSearch } from '../../utils/matches-search';
 import { SavedSort, compareText } from '../../utils/saved-sort';
 
 @Component({
   selector: 'app-playlists',
-  imports: [ContentPanel, ListStatus, PillButton, PlaylistGrid],
+  imports: [ContentPanel, ListStatus, PillButton, PlaylistGrid, SearchBar],
   template: `
     <app-content-panel heading="Playlists">
       <app-list-status [list]="playlists" empty="Todavía no tenés playlists." />
       @if (playlists.items().length) {
-        <app-pill-button
-          class="mb-6"
-          icon="sort"
-          [label]="'Orden: ' + sort.label()"
-          (click)="sort.next()"
-        />
+        <div class="mb-6 flex flex-wrap items-center gap-3">
+          <app-search-bar
+            class="w-full max-w-80"
+            placeholder="Buscar en tus playlists"
+            [outlined]="true"
+            [(value)]="query"
+          />
+          <app-pill-button icon="sort" [label]="'Orden: ' + sort.label()" (click)="sort.next()" />
+        </div>
+        @if (!shown().length) {
+          <p role="status">Ninguna playlist coincide con «{{ query() }}».</p>
+        }
       }
-      <app-playlist-grid [playlists]="sorted()" />
+      <app-playlist-grid [playlists]="shown()" />
     </app-content-panel>
   `,
 })
@@ -33,7 +41,12 @@ export class Playlists {
     { label: 'como en Spotify' },
     { label: 'alfabético', compare: (a, b) => compareText(a.title, b.title) },
   ]);
-  protected readonly sorted = computed(() => this.sort.apply(this.playlists.items()));
+  protected readonly query = signal('');
+  protected readonly shown = computed(() =>
+    this.sort
+      .apply(this.playlists.items())
+      .filter((item) => matchesSearch(this.query(), [item.title, item.owner])),
+  );
 
   constructor() {
     effect(() => {

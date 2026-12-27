@@ -16,7 +16,7 @@ import { SpotifyLibraryService } from '../../services/spotify/spotify-library.se
         <app-album-summary [album]="album">
           <p class="text-lg font-semibold">{{ album.artist }}</p>
         </app-album-summary>
-        <app-track-list [tracks]="album.tracks" />
+        <app-track-list [searchable]="true" [tracks]="album.tracks" />
       </app-content-panel>
     } @else {
       <app-content-panel heading="Álbum" [canGoBack]="true">
