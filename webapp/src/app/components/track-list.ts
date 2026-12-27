@@ -42,7 +42,7 @@ import { TrackRow } from './track-row';
       <app-track-row
         [track]="track"
         [position]="row.index + 1"
-        [subtitle]="showAlbum() ? track.album : null"
+        [subtitle]="showAlbum() ? albumLabel(track) : null"
         [active]="track.id === player.currentTrack()?.id"
         [appTrackMenu]="track"
         (playTrack)="player.play(sorted(), row.index)"
@@ -79,4 +79,10 @@ export class TrackList {
       ]),
     );
   });
+
+  /** En la clásica el álbum va con su compositor, salvo que ya figure como artista. */
+  protected albumLabel({ album, albumArtist, artist, composer }: Track): string {
+    const isByComposer = composer && composer === albumArtist && composer !== artist;
+    return isByComposer ? `${composer} · ${album}` : album;
+  }
 }

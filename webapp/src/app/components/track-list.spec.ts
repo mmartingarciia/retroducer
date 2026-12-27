@@ -57,4 +57,29 @@ describe('TrackList', () => {
     page.querySelector<HTMLElement>('app-track-row')!.click();
     expect(play).toHaveBeenCalledWith([dos, uno], 0);
   });
+
+  it('muestra el compositor solo en la clásica y si no es el artista', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: PlayerService, useValue: { currentTrack: signal(null) } }],
+    });
+    const fixture = TestBed.createComponent(TrackList);
+    const by = (artist: string, composer: string | null, albumArtist: string) => ({
+      ...track('Tema', artist),
+      composer,
+      albumArtist,
+    });
+    fixture.componentRef.setInput('showAlbum', true);
+    fixture.componentRef.setInput('tracks', [
+      by('Orquesta', 'Brahms', 'Brahms'),
+      by('Brahms', 'Brahms', 'Brahms'),
+      by('Arctic Monkeys', 'Alex Turner', 'Arctic Monkeys'),
+      by('Arctic Monkeys', null, 'Arctic Monkeys'),
+    ]);
+    fixture.detectChanges();
+
+    const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('app-track-row')];
+    const shows = (text: string) => rows.map((row) => row.textContent!.includes(text));
+    expect(shows('Brahms · Disco')).toEqual([true, false, false, false]);
+    expect(shows('Alex Turner')).toEqual([false, false, false, false]);
+  });
 });
