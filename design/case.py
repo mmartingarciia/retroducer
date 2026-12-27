@@ -10,6 +10,7 @@ HERE = os.environ["DESIGN_DIR"]
 sys.path.insert(0, HERE)
 
 import FreeCAD
+import MeshPart
 import Part
 from FreeCAD import Vector as V
 from parts import Battery, Encoder, MicroSD, PENDING, TDisplay, box
@@ -171,6 +172,7 @@ def lid_opening(parts):
 COLORS = {"carcasa": (107, 29, 20), "tapa": (150, 58, 40), "placa": (58, 74, 52), "bateria": (225, 164, 43),
           "lector_sd": (196, 73, 31), "encoder": (170, 170, 170), "tuerca": (120, 120, 120), "perilla": (247, 228, 178)}
 PRINTED = ("carcasa", "tapa", "perilla")
+STL_ERROR = 0.02     # mm que se puede apartar de la curva: menos de lo que nota una impresora
 
 
 def export(parts):
@@ -179,9 +181,18 @@ def export(parts):
     for name, shape in parts.items():
         doc.addObject("Part::Feature", name).Shape = shape
     doc.saveAs(os.path.join(out, "reproductor.FCStd"))
+    # Lo que se manda a imprimir va al repositorio
+    to_print = os.path.join(HERE, "imprimir")
     for name in PRINTED:
-        parts[name].exportStep(os.path.join(out, name + ".step"))
-        parts[name].exportStl(os.path.join(out, name + ".stl"))
+        step = os.path.join(to_print, name + ".step")
+        parts[name].exportStep(step)
+        # Desde el STEP: directo de la pieza, la malla de la carcasa queda con una costura abierta
+        mesh = MeshPart.meshFromShape(Shape=Part.read(step), LinearDeflection=STL_ERROR, AngularDeflection=0.2)
+        closed = mesh.isSolid() and not mesh.hasNonManifolds()
+        print(name, "malla cerrada:", closed)
+        if not closed:
+            raise RuntimeError(f"{name}.stl no se puede imprimir: la malla quedó abierta")
+        mesh.write(os.path.join(to_print, name + ".stl"))
     meshes = {}
     for name, shape in parts.items():
         solids = [s for s in shape.Solids if name != "placa" or s.BoundBox.DiagonalLength > 2.5]

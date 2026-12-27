@@ -7,6 +7,7 @@ Reproductor de música de bolsillo basado en un **ESP32**, que suena sin interne
 | `webapp/` | Biblioteca, reproductor y vista del dispositivo (Angular 21, Tailwind) | Funciona |
 | `backend/` | Lee los FLAC, los sirve y los pasa al aparato (Node, Express) | Funciona |
 | `microcontroller/` | Firmware del ESP32 (C++, PlatformIO) | En camino: recibe música, la manda a los auriculares y tiene menú; sin probar en la placa |
+| `design/` | Modelo 3D de la carcasa, y las piezas para imprimir | Falta medir los componentes antes de imprimir |
 | `docs/bom.md` | Lista de compras y decisiones de hardware | |
 
 ## Cómo levantarlo
@@ -93,6 +94,32 @@ Guarda lo que recibe en `backend/device/simulated-sd/`, que no se sube al reposi
 - Tiene que ser un **ESP32 original**. El S3 no sirve: no tiene Bluetooth Classic, que es el que usan los auriculares.
 - La salida es solo Bluetooth.
 - Se conecta al WiFi de la casa para recibir música. Si no encuentra una red conocida, crea la suya para configurarlo.
+
+### Carcasa
+
+Se imprimen **tres piezas, una de cada una y por separado**:
+
+| Pieza | Archivo | Medidas |
+|---|---|---|
+| Frente | [`design/imprimir/carcasa.stl`](design/imprimir/carcasa.stl) | 79,5 x 41,6 x 16,2 mm |
+| Tapa de atrás | [`design/imprimir/tapa.stl`](design/imprimir/tapa.stl) | 79,1 x 41,3 x 4,7 mm |
+| Perilla | [`design/imprimir/perilla.stl`](design/imprimir/perilla.stl) | 20 x 20 x 10,2 mm |
+
+Los `.stl` están en milímetros. Al lado está cada pieza en `.step`, por si la imprenta lo prefiere.
+
+**Antes de imprimir** hay que tener los componentes y medir:
+
+- dónde cae la imagen adentro del vidrio de la pantalla;
+- el alto del zócalo del lector de microSD;
+- el cuerpo y el cuello del encoder: tiene que traer rosca M7 y tuerca.
+
+Si algo no coincide, se corrigen las medidas en `design/parts.py` y se generan de nuevo las piezas, con FreeCAD instalado:
+
+```bash
+design/build.sh
+```
+
+También deja en `design/out/` el aparato armado (`reproductor.FCStd`), para ver cómo encaja todo. Ese no se imprime.
 
 ### Firmware
 
