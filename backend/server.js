@@ -8,6 +8,7 @@ const deviceRoutes = require('./device/routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const WEB_ROOT = path.join(__dirname, '../webapp/dist/webapp/browser');
 
 app.use(cors());
 app.use(express.json());
@@ -115,9 +116,20 @@ app.get('/api/health', (req, res) => {
 });
 
 // ─────────────────────────────────────────────
-// Start server
+// The compiled web app. Its screens have their own addresses (/albums, /tracks…),
+// and all of them are the same page.
 // ─────────────────────────────────────────────
-app.listen(PORT, () => {
+app.use(express.static(WEB_ROOT));
+app.get(/^\/(?!api\/)/, (req, res) => {
+  res.sendFile('index.html', { root: WEB_ROOT }, (error) => {
+    if (error) res.status(404).send('Falta compilar la web: npm --prefix webapp run build');
+  });
+});
+
+// ─────────────────────────────────────────────
+// Start server. Only for this computer: the web app carries the Spotify keys
+// ─────────────────────────────────────────────
+app.listen(PORT, '127.0.0.1', () => {
   console.log(`\n🎵 Retroducer Backend running at http://localhost:${PORT}`);
   console.log(`   Library root : ${LIBRARY_ROOT}`);
   console.log(`   Exists       : ${fs.existsSync(LIBRARY_ROOT)}\n`);

@@ -35,17 +35,19 @@ Hace falta **Node 22.9 o más nuevo** y **ffmpeg**, que convierte los temas para
    npm --prefix webapp install
    ```
 
-3. Levantar cada parte en su terminal:
+3. Compilar la web y levantar el back, que también la sirve:
+
+   ```bash
+   npm --prefix webapp run build
+   ```
 
    ```bash
    npm --prefix backend start
    ```
 
-   ```bash
-   npm --prefix webapp start
-   ```
+4. Entrar a `http://localhost:3000`. Solo responde en esta compu.
 
-4. Entrar a `http://localhost:4200`.
+Para programar la web conviene, con el back andando, `npm --prefix webapp start` y entrar a `http://localhost:4200`: ahí los cambios se ven al guardar.
 
 Los tests de la web:
 
