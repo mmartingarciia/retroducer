@@ -16,10 +16,10 @@ import { SpotifyAuthService } from '../../services/spotify/spotify-auth.service'
         <app-pill-button label="Conectar con Spotify" icon="link" (click)="auth.login()" />
       } @else {
         <p class="mb-5" role="status">
-          @if (name.error()) {
+          @if (account.error()) {
             No pude hablar con Spotify. Fijate si hay internet.
-          } @else if (name.hasValue()) {
-            Conectado como {{ name.value() }}.
+          } @else if (account.hasValue()) {
+            Conectado como {{ account.value().name }}.
           } @else {
             Conectando…
           }
@@ -33,8 +33,8 @@ export class SpotifyAccount {
   protected readonly auth = inject(SpotifyAuthService);
   private readonly api = inject(SpotifyApiService);
 
-  protected readonly name = resource({
+  protected readonly account = resource({
     params: () => this.auth.isConnected() || undefined,
-    loader: () => this.api.getAccountName(),
+    loader: () => this.api.getAccount(),
   });
 }

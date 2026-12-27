@@ -1,5 +1,8 @@
-import { Injectable, effect, inject, signal } from '@angular/core';
+import { Injectable, effect, inject } from '@angular/core';
+import type { Album } from '../../types/album';
+import type { Playlist } from '../../types/playlist';
 import type { Track } from '../../types/track';
+import { RemoteList } from './remote-list';
 import { SpotifyApiService } from './spotify-api.service';
 import { SpotifyAuthService } from './spotify-auth.service';
 
@@ -9,47 +12,30 @@ export class SpotifyLibraryService {
   private readonly api = inject(SpotifyApiService);
   private readonly auth = inject(SpotifyAuthService);
 
-  private requested = false;
-  /** Cambia al desconectar la cuenta: lo que estaba llegando ya no va. */
-  private session = 0;
-
-  readonly likedTracks = signal<Track[]>([]);
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly likedTracks = this.list<Track>(() => this.api.getLikedTracks());
+  readonly albums = this.list<Album>(() => this.api.getSavedAlbums());
+  readonly playlists = this.list<Playlist>(() => this.api.getPlaylists());
+  private readonly playlistTracks = new Map<string, RemoteList<Track>>();
 
   constructor() {
     effect(() => {
-      if (!this.auth.isConnected()) this.clear();
+      if (this.auth.isConnected()) return;
+      for (const list of [this.likedTracks, this.albums, this.playlists]) list.clear();
+      for (const list of this.playlistTracks.values()) list.clear();
+      this.playlistTracks.clear();
     });
   }
 
-  /** Pide los Me gusta una sola vez; con force los vuelve a pedir. */
-  async loadLikedTracks(force = false) {
-    if (!this.auth.isConnected() || this.loading() || (this.requested && !force)) return;
-    const session = this.session;
-    this.requested = true;
-    this.loading.set(true);
-    this.error.set(null);
-    this.likedTracks.set([]);
-
-    try {
-      for await (const tracks of this.api.getLikedTracks()) {
-        if (session !== this.session) return;
-        this.likedTracks.update((all) => [...all, ...tracks]);
-      }
-    } catch (error) {
-      if (session !== this.session) return;
-      this.requested = false;
-      this.error.set(this.api.describe(error));
+  tracksOf(playlistId: string): RemoteList<Track> {
+    let list = this.playlistTracks.get(playlistId);
+    if (!list) {
+      list = this.list(() => this.api.getPlaylistTracks(playlistId));
+      this.playlistTracks.set(playlistId, list);
     }
-    this.loading.set(false);
+    return list;
   }
 
-  private clear() {
-    this.session++;
-    this.requested = false;
-    this.likedTracks.set([]);
-    this.loading.set(false);
-    this.error.set(null);
+  private list<T>(getPages: () => AsyncIterable<T[]>) {
+    return new RemoteList<T>(getPages, (error) => this.api.describe(error));
   }
 }

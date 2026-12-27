@@ -51,7 +51,7 @@ Para programar la web conviene, con el back andando, `npm --prefix webapp start`
 
 ### Conectar Spotify
 
-Hace falta una cuenta Premium e internet. Suena en la misma ventana, sin abrir la app de Spotify. Por ahora están los Me gusta.
+Hace falta una cuenta Premium e internet. Suena en la misma ventana, sin abrir la app de Spotify. Están tus playlists, los Me gusta y los álbumes guardados. Las playlists ajenas que Spotify no entrega quedan apagadas, con un enlace para abrirlas allá.
 
 1. En [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), crear una app con **Web API** y **Web Playback SDK**, y este *Redirect URI*: `http://127.0.0.1:3000/callback`.
 2. Copiar el **Client ID** en `webapp/src/environments/environment.ts` y compilar la web. El *Client Secret* no se usa.

@@ -25,12 +25,12 @@ export class AlbumMenu {
     this.menu.open(event, {
       label: album.title,
       items: () => this.items(album),
-      whileOpen: (destroyRef) => this.device.watch(destroyRef),
+      whileOpen:
+        album.source === 'local' ? (destroyRef) => this.device.watch(destroyRef) : undefined,
     });
   }
 
   private items(album: Album): MenuItem[] {
-    const status = deviceAlbumStatus(this.device.state(), album.id);
     return [
       { icon: 'play_arrow', label: 'Reproducir', run: () => this.player.play(album.tracks) },
       {
@@ -43,6 +43,14 @@ export class AlbumMenu {
         label: 'Agregar a la cola',
         run: () => this.player.addToQueue(album.tracks),
       },
+      // Lo de Spotify no se puede pasar al aparato
+      ...(album.source === 'local' ? this.localItems(album) : []),
+    ];
+  }
+
+  private localItems(album: Album): MenuItem[] {
+    const status = deviceAlbumStatus(this.device.state(), album.id);
+    return [
       {
         icon: status.icon,
         label: status.label,

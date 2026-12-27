@@ -33,7 +33,7 @@ const DOUBLE_CLICK_MS = 250;
   `,
 })
 export class AlbumCard {
-  readonly album = input.required<Album>();
+  readonly album = input.required<Pick<Album, 'id' | 'title' | 'artist' | 'cover'>>();
   readonly open = output<void>();
   readonly play = output<void>();
 

@@ -1,0 +1,77 @@
+import type { Album } from '../types/album';
+import type { Playlist } from '../types/playlist';
+import type {
+  SpotifyAlbum,
+  SpotifyAlbumTrack,
+  SpotifyPlaylist,
+  SpotifyTrack,
+} from '../types/spotify';
+import type { Track } from '../types/track';
+
+/** Los temas que se pueden reproducir: ni archivos locales, ni episodios, ni los dados de baja. */
+export function toTracks(tracks: (SpotifyTrack | null)[]): Track[] {
+  return tracks.flatMap((track) =>
+    track && isPlayable(track) ? [toTrack(track, track.album)] : [],
+  );
+}
+
+export function toAlbum(album: SpotifyAlbum, tracks: SpotifyAlbumTrack[]): Album {
+  return {
+    source: 'spotify',
+    id: album.id,
+    title: album.name,
+    artist: names(album.artists),
+    year: yearOf(album),
+    cover: coverOf(album.images),
+    link: album.external_urls.spotify,
+    tracks: tracks.filter(isPlayable).map((track) => toTrack(track, album)),
+  };
+}
+
+export function toPlaylist(playlist: SpotifyPlaylist, canOpen: boolean): Playlist {
+  return {
+    id: playlist.id,
+    title: playlist.name,
+    owner: playlist.owner.display_name ?? playlist.owner.id,
+    cover: coverOf(playlist.images),
+    link: playlist.external_urls.spotify ?? null,
+    canOpen,
+  };
+}
+
+function toTrack(track: SpotifyAlbumTrack, album: SpotifyAlbum): Track {
+  return {
+    source: 'spotify',
+    id: track.uri,
+    title: track.name,
+    artist: names(track.artists),
+    albumArtist: names(album.artists),
+    composer: null,
+    genre: null,
+    album: album.name,
+    year: yearOf(album),
+    trackNumber: track.track_number,
+    duration: track.duration_ms / 1000,
+    cover: coverOf(album.images),
+    audioUrl: track.uri,
+    link: track.external_urls.spotify,
+  };
+}
+
+function isPlayable(track: SpotifyAlbumTrack): boolean {
+  return track.type === 'track' && !track.is_local && track.is_playable !== false;
+}
+
+function names(artists: { name: string }[]): string {
+  return artists.map((artist) => artist.name).join(', ');
+}
+
+function yearOf(album: SpotifyAlbum): number | null {
+  const year = parseInt(album.release_date, 10);
+  return Number.isNaN(year) ? null : year;
+}
+
+/** La mediana, de unos 300 píxeles; las playlists a veces traen una sola. */
+function coverOf(images: { url: string }[] | null): string | null {
+  return images?.[1]?.url ?? images?.[0]?.url ?? null;
+}

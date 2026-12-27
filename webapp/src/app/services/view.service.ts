@@ -26,7 +26,9 @@ const VIEWS: AppView[] = [
     id: 'spotify',
     label: 'Spotify',
     links: [
+      { path: '/spotify/playlists', label: 'Playlists' },
       { path: '/spotify/liked', label: 'Me gusta' },
+      { path: '/spotify/albums', label: 'Álbumes' },
       { path: '/spotify/account', label: 'Cuenta' },
     ],
   },

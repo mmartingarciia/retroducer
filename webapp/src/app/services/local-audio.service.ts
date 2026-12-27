@@ -44,6 +44,7 @@ export class LocalAudioService {
   private withAlbumUrls(album: Album): Album {
     return {
       ...album,
+      source: 'local',
       cover: this.coverUrl(album.cover),
       tracks: album.tracks.map((track) => ({
         ...this.withTrackUrls(track),

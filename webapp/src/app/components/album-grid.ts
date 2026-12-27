@@ -14,7 +14,7 @@ import { AlbumCard } from './album-card';
       <app-album-card
         [album]="album"
         [appAlbumMenu]="album"
-        (open)="router.navigate(['/albums', album.id])"
+        (open)="router.navigate([path(), album.id])"
         (play)="player.play(album.tracks)"
       />
     }
@@ -24,4 +24,6 @@ export class AlbumGrid {
   protected readonly player = inject(PlayerService);
   protected readonly router = inject(Router);
   readonly albums = input.required<Album[]>();
+  /** Dónde está la pantalla de cada álbum. */
+  readonly path = input('/albums');
 }

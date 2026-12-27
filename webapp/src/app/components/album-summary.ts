@@ -6,11 +6,12 @@ import { countLabel } from '../utils/count-label';
 import { Cover } from './cover';
 import { SendToDevice } from './device/send-to-device';
 import { PlayButton } from './play-button';
+import { OpenInSpotify } from './spotify/open-in-spotify';
 
 /** Tapa, cantidad de temas y play de un álbum. El título o el artista van adentro. */
 @Component({
   selector: 'app-album-summary',
-  imports: [AlbumMenu, Cover, PlayButton, SendToDevice],
+  imports: [AlbumMenu, Cover, OpenInSpotify, PlayButton, SendToDevice],
   host: { class: 'mb-6 flex items-end gap-5' },
   template: `
     <app-cover [album]="album()" [appAlbumMenu]="album()" class="w-32 shrink-0 md:w-44" />
@@ -22,7 +23,12 @@ import { PlayButton } from './play-button';
           [label]="'Reproducir ' + album().title"
           (click)="player.play(album().tracks)"
         />
-        <app-send-to-device [albumId]="album().id" />
+        @if (album().source === 'local') {
+          <app-send-to-device [albumId]="album().id" />
+        }
+        @if (album().link; as link) {
+          <app-open-in-spotify [link]="link" />
+        }
       </div>
     </div>
   `,

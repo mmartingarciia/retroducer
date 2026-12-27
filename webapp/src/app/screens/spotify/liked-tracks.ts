@@ -1,8 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, effect, inject } from '@angular/core';
 import { ContentPanel } from '../../components/content-panel';
-import { PillButton } from '../../components/pill-button';
 import { PlayButton } from '../../components/play-button';
+import { ListStatus } from '../../components/spotify/list-status';
 import { TrackList } from '../../components/track-list';
 import { PlayerService } from '../../services/player.service';
 import { SpotifyAuthService } from '../../services/spotify/spotify-auth.service';
@@ -11,47 +10,29 @@ import { countLabel } from '../../utils/count-label';
 
 @Component({
   selector: 'app-liked-tracks',
-  imports: [ContentPanel, PillButton, PlayButton, RouterLink, TrackList],
+  imports: [ContentPanel, ListStatus, PlayButton, TrackList],
   template: `
     <app-content-panel heading="Me gusta">
-      @if (!auth.isConnected()) {
-        <p>
-          Primero
-          <a routerLink="/spotify/account" class="font-semibold underline">conectá tu cuenta</a>.
-        </p>
-      } @else {
-        @if (library.error(); as error) {
-          <p role="alert" class="mb-4">{{ error }}</p>
-          <app-pill-button
-            class="mb-6"
-            label="Reintentar"
-            icon="refresh"
-            (click)="library.loadLikedTracks(true)"
-          />
-        } @else if (library.loading()) {
-          <p role="status" class="mb-6 text-muted">Trayendo tus temas… {{ tracks().length }}</p>
-        } @else if (tracks().length) {
-          <div class="mb-6 flex items-center gap-4">
-            <app-play-button label="Reproducir Me gusta" (click)="player.play(tracks())" />
-            <p class="text-muted">{{ count() }}</p>
-          </div>
-        } @else {
-          <p>Todavía no marcaste ningún tema.</p>
-        }
-        <app-track-list [tracks]="tracks()" [showAlbum]="true" />
+      <app-list-status [list]="liked" empty="Todavía no marcaste ningún tema." />
+      @if (!liked.loading() && liked.items().length) {
+        <div class="mb-6 flex items-center gap-4">
+          <app-play-button label="Reproducir Me gusta" (click)="player.play(liked.items())" />
+          <p class="text-muted">{{ count() }}</p>
+        </div>
       }
+      <app-track-list [tracks]="liked.items()" [showAlbum]="true" />
     </app-content-panel>
   `,
 })
 export class LikedTracks {
-  protected readonly auth = inject(SpotifyAuthService);
-  protected readonly library = inject(SpotifyLibraryService);
+  private readonly auth = inject(SpotifyAuthService);
   protected readonly player = inject(PlayerService);
-
-  protected readonly tracks = this.library.likedTracks;
-  protected readonly count = computed(() => countLabel(this.tracks().length, 'tema'));
+  protected readonly liked = inject(SpotifyLibraryService).likedTracks;
+  protected readonly count = computed(() => countLabel(this.liked.items().length, 'tema'));
 
   constructor() {
-    this.library.loadLikedTracks();
+    effect(() => {
+      if (this.auth.isConnected()) this.liked.load();
+    });
   }
 }

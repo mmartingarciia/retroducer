@@ -10,7 +10,8 @@ import { TrackRow } from './track-row';
   imports: [TrackMenu, TrackRow],
   host: { class: 'block' },
   template: `
-    @for (track of tracks(); track track.id) {
+    <!-- Por posición: en una playlist el mismo tema puede estar dos veces -->
+    @for (track of tracks(); track $index) {
       <app-track-row
         [track]="track"
         [position]="$index + 1"

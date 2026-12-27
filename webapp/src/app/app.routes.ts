@@ -8,6 +8,10 @@ import { Tracks } from './screens/library/tracks';
 import { Device } from './screens/device/device';
 import { Callback } from './screens/callback/callback';
 import { LikedTracks } from './screens/spotify/liked-tracks';
+import { PlaylistDetail } from './screens/spotify/playlist-detail';
+import { Playlists } from './screens/spotify/playlists';
+import { SavedAlbumDetail } from './screens/spotify/saved-album-detail';
+import { SavedAlbums } from './screens/spotify/saved-albums';
 import { SpotifyAccount } from './screens/spotify/account';
 
 export const routes: Routes = [
@@ -19,7 +23,11 @@ export const routes: Routes = [
   { path: 'tracks', component: Tracks },
   { path: 'search', component: Search },
   { path: 'device', component: Device },
+  { path: 'spotify/playlists', component: Playlists },
+  { path: 'spotify/playlists/:id', component: PlaylistDetail },
   { path: 'spotify/liked', component: LikedTracks },
+  { path: 'spotify/albums', component: SavedAlbums },
+  { path: 'spotify/albums/:id', component: SavedAlbumDetail },
   { path: 'spotify/account', component: SpotifyAccount },
   { path: 'callback', component: Callback },
   { path: '**', redirectTo: '' },

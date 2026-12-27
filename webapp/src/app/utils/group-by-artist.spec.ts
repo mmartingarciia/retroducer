@@ -2,6 +2,7 @@ import type { Album } from '../types/album';
 import { groupByArtist } from './group-by-artist';
 
 const album = (title: string, artist: string): Album => ({
+  source: 'local',
   id: title,
   title,
   artist,

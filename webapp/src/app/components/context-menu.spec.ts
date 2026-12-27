@@ -14,6 +14,7 @@ import { ContextMenu } from './context-menu';
 })
 class Host {
   album: Album = {
+    source: 'local',
     id: 'a',
     title: 'Peer Gynt',
     artist: 'Grieg',

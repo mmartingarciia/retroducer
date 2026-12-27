@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { PlayerService } from '../../services/player.service';
 import { formatTime } from '../../utils/format-time';
+import { OpenInSpotify } from '../spotify/open-in-spotify';
 import { Cassette } from './cassette';
 import { PlayerControls } from './player-controls';
 import { QueuePanel } from './queue-panel';
@@ -8,7 +9,7 @@ import { VolumeSlider } from './volume-slider';
 
 @Component({
   selector: 'app-player-bar',
-  imports: [Cassette, PlayerControls, QueuePanel, VolumeSlider],
+  imports: [Cassette, OpenInSpotify, PlayerControls, QueuePanel, VolumeSlider],
   host: { class: 'relative block bg-forest text-cream' },
   template: `
     @if (player.currentTrack(); as track) {
@@ -33,13 +34,7 @@ import { VolumeSlider } from './volume-slider';
           <p class="truncate font-title text-lg md:text-3xl">{{ track.title }}</p>
           <p class="truncate opacity-80">{{ player.error() ?? subtitle() }}</p>
           @if (track.link; as link) {
-            <a
-              class="text-sm font-semibold underline underline-offset-2"
-              target="_blank"
-              rel="noopener"
-              [href]="link"
-              >Abrir en Spotify</a
-            >
+            <app-open-in-spotify [link]="link" />
           }
           <p class="text-sm font-semibold tabular-nums md:hidden">{{ time() }}</p>
         </div>
