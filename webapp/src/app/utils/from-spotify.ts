@@ -40,13 +40,17 @@ export function toAlbumInfo(album: SpotifyAlbum): AlbumInfo {
   };
 }
 
-export function toPlaylist(playlist: SpotifyPlaylist, canOpen: boolean): Playlist {
+export function toPlaylist(
+  playlist: SpotifyPlaylist,
+  { isMine, canOpen }: Pick<Playlist, 'isMine' | 'canOpen'>,
+): Playlist {
   return {
     id: playlist.id,
     title: playlist.name,
     owner: playlist.owner.display_name ?? playlist.owner.id,
     cover: coverOf(playlist.images),
     link: playlist.external_urls.spotify ?? null,
+    isMine,
     canOpen,
   };
 }

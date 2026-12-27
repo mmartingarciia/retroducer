@@ -87,11 +87,11 @@ describe('SpotifyApiService', () => {
       '/playlists/ajena/items?limit=1': { items: [], next: null },
       '/playlists/editorial/items?limit=1': 404,
     });
-    expect(playlists.map((p) => [p.id, p.canOpen])).toEqual([
-      ['mia', true],
-      ['compartida', true],
-      ['ajena', true],
-      ['editorial', false],
+    expect(playlists.map((p) => [p.id, p.isMine, p.canOpen])).toEqual([
+      ['mia', true, true],
+      ['compartida', false, true],
+      ['ajena', false, true],
+      ['editorial', false, false],
     ]);
   });
 

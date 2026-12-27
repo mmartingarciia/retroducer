@@ -95,9 +95,13 @@ export class SpotifyApiService {
     for await (const items of this.getPages<SpotifyPlaylist>('/me/playlists')) {
       for (let i = 0; i < items.length; i += CHECKS_AT_ONCE) {
         yield await Promise.all(
-          items
-            .slice(i, i + CHECKS_AT_ONCE)
-            .map(async (playlist) => toPlaylist(playlist, await this.canOpen(playlist, id))),
+          items.slice(i, i + CHECKS_AT_ONCE).map(async (playlist) => {
+            const isMine = playlist.owner.id === id;
+            return toPlaylist(playlist, {
+              isMine,
+              canOpen: isMine || (await this.canOpen(playlist)),
+            });
+          }),
         );
       }
     }
@@ -124,7 +128,9 @@ export class SpotifyApiService {
     return {
       tracks: toTracks(tracks.items),
       albums: albums.items.flatMap((album) => (album ? [toAlbumInfo(album)] : [])),
-      playlists: playlists.items.flatMap((item) => (item ? [toPlaylist(item, false)] : [])),
+      playlists: playlists.items.flatMap((item) =>
+        item ? [toPlaylist(item, { isMine: false, canOpen: false })] : [],
+      ),
     };
   }
 
@@ -158,8 +164,8 @@ export class SpotifyApiService {
   }
 
   /** Spotify no dice de antemano qué playlists ajenas entrega: hay que pedirle una parte. */
-  private async canOpen(playlist: SpotifyPlaylist, accountId: string): Promise<boolean> {
-    if (playlist.owner.id === accountId || playlist.collaborative) return true;
+  private async canOpen(playlist: SpotifyPlaylist): Promise<boolean> {
+    if (playlist.collaborative) return true;
     try {
       await this.get(`/playlists/${encodeURIComponent(playlist.id)}/items?limit=1`);
       return true;

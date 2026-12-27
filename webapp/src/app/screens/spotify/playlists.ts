@@ -38,6 +38,7 @@ export class Playlists {
   private readonly auth = inject(SpotifyAuthService);
   protected readonly playlists = inject(SpotifyLibraryService).playlists;
   protected readonly sort = new SavedSort<Playlist>('spotify_playlists_sort', [
+    { label: 'mías primero', compare: (a, b) => mineFirst(a) - mineFirst(b) },
     { label: 'como en Spotify' },
     { label: 'alfabético', compare: (a, b) => compareText(a.title, b.title) },
   ]);
@@ -53,4 +54,10 @@ export class Playlists {
       if (this.auth.isConnected()) this.playlists.load();
     });
   }
+}
+
+/** Las mías, después las ajenas que se pueden abrir y al final las apagadas. */
+function mineFirst({ isMine, canOpen }: Playlist): number {
+  if (isMine) return 0;
+  return canOpen ? 1 : 2;
 }
