@@ -20,7 +20,13 @@ import { formatTime } from '../utils/format-time';
       <span class="min-w-0 flex-1">
         <span class="block truncate text-lg font-semibold">{{ track().title }}</span>
         @if (subtitle(); as subtitle) {
-          <span class="block truncate text-muted">{{ subtitle }}</span>
+          <span class="block truncate text-muted">
+            <!-- En pantallas angostas no entra la columna del artista -->
+            @if (showArtist()) {
+              <span class="md:hidden">{{ track().artist }} · </span>
+            }
+            {{ subtitle }}
+          </span>
         }
       </span>
       @if (showArtist()) {

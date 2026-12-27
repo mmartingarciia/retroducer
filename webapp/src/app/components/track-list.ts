@@ -29,7 +29,7 @@ import { TrackRow } from './track-row';
       <app-track-row
         [track]="track"
         [position]="row.index + 1"
-        [subtitle]="showAlbum() ? track.albumArtist + ' · ' + track.album : null"
+        [subtitle]="showAlbum() ? track.album : null"
         [active]="track.id === player.currentTrack()?.id"
         [appTrackMenu]="track"
         (playTrack)="player.play(tracks(), row.index)"
