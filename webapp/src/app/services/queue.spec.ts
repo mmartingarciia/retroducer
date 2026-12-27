@@ -36,22 +36,43 @@ describe('Queue', () => {
     expect(queue.current).toBe(3);
   });
 
-  it('suma al final sin tocar lo que suena', () => {
+  it('lo que se suma va antes que el resto de la lista, en el orden en que se sumó', () => {
     const queue = new Queue<string>();
-    queue.load(['a', 'b'], 0);
-    queue.append(['x', 'y']);
+    queue.load(['a', 'b', 'c'], 0);
+    queue.append(['x']);
+    queue.append(['y']);
     expect(queue.current).toBe('a');
-    expect(queue.upcoming).toEqual(['b', 'x', 'y']);
+    expect(queue.upcoming).toEqual(['x', 'y', 'b', 'c']);
+
+    queue.next();
+    queue.append(['z']);
+    expect(queue.upcoming).toEqual(['y', 'z', 'b', 'c']);
+
+    queue.insertNext(['ya']);
+    expect(queue.upcoming).toEqual(['ya', 'y', 'z', 'b', 'c']);
   });
 
-  it('en aleatorio mezcla lo que se suma con lo que falta', () => {
-    const queue = new Queue<string>(() => 0);
+  it('cuando ya sonó todo lo sumado, lo nuevo vuelve a ir después del tema actual', () => {
+    const queue = new Queue<string>();
     queue.load(['a', 'b', 'c'], 0);
-    queue.toggleShuffle();
     queue.append(['x']);
+    queue.skip(2);
+    expect(queue.current).toBe('b');
+    queue.append(['y']);
+    expect(queue.upcoming).toEqual(['y', 'c']);
+  });
+
+  it('lo sumado sigue primero al poner y sacar el aleatorio', () => {
+    const queue = new Queue<string>();
+    queue.load(['a', 'b', 'c', 'd'], 0);
+    queue.append(['x']);
+    queue.append(['y']);
+    queue.toggleShuffle();
     expect(queue.current).toBe('a');
-    expect(queue.upcoming[0]).toBe('x');
-    expect([...queue.upcoming].sort()).toEqual(['b', 'c', 'x']);
+    expect(queue.upcoming.slice(0, 2)).toEqual(['x', 'y']);
+    queue.append(['z']);
+    queue.toggleShuffle();
+    expect(queue.upcoming).toEqual(['x', 'y', 'z', 'b', 'c', 'd']);
   });
 
   it('suma a continuación y se puede volver al tema anterior', () => {

@@ -8,7 +8,7 @@ import { TrackRow } from '../track-row';
   imports: [TrackRow],
   host: {
     class:
-      'block max-h-[50vh] overflow-y-auto rounded-t-panel bg-cream p-5 text-ink ring-4 ring-forest',
+      'block max-h-[50vh] overflow-y-auto scrollbar-bean rounded-t-panel bg-cream p-5 text-ink ring-4 ring-forest',
   },
   template: `
     <h2 class="mb-2 font-title text-2xl">Sigue</h2>

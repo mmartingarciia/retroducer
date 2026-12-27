@@ -7,6 +7,8 @@ export class Queue<T> {
   /** Índices de `items` en el orden en que suenan. */
   private order: number[] = [];
   private position = 0;
+  /** Hasta qué lugar de `order` llega lo que se sumó a mano. */
+  private addedEnd = 0;
   private shuffled = false;
 
   constructor(private readonly random: () => number = Math.random) {}
@@ -47,46 +49,48 @@ export class Queue<T> {
     return this.current;
   }
 
-  /** Suma al final. En aleatorio los mezcla con lo que falta. */
+  /** Suma después del tema actual y de lo que ya se había sumado, antes del resto de la lista. */
   append(items: T[]) {
-    const added = this.insertAt(this.items.length, items);
-    if (!this.shuffled) {
-      this.order.push(...added);
-      return;
-    }
-    for (const index of added) {
-      const places = this.order.length - this.position;
-      const place = this.position + 1 + Math.floor(this.random() * places);
-      this.order.splice(place, 0, index);
-    }
+    this.insert(items, Math.max(this.position + 1, this.addedEnd));
   }
 
-  /** Suma justo después del tema actual. En aleatorio los mezcla solo entre ellos. */
+  /** Suma justo después del tema actual. */
   insertNext(items: T[]) {
-    const start = this.order.length ? this.order[this.position] + 1 : 0;
-    const added = this.insertAt(start, items);
-    if (this.shuffled) this.shuffle(added);
-    this.order.splice(this.position + 1, 0, ...added);
+    this.insert(items, this.position + 1);
   }
 
-  /** Cambia el orden de lo que falta sin cortar el tema actual. */
+  /** Cambia el orden de lo que falta sin cortar el tema actual. Lo que se sumó sigue primero. */
   toggleShuffle() {
     this.shuffled = !this.shuffled;
-    if (this.items.length) this.arrange(this.order[this.position]);
+    if (!this.items.length) return;
+
+    const added = this.order.slice(this.position + 1, this.addedEnd);
+    if (!this.shuffled) added.sort((a, b) => a - b);
+    this.arrange(this.order[this.position], added);
   }
 
-  private arrange(start: number) {
-    const indexes = this.items.map((_, index) => index);
-    if (!this.shuffled) {
-      this.order = indexes;
-      this.position = start;
-      return;
+  /** Ordena la cola desde `start`. Los de `added` van justo después. */
+  private arrange(start: number, added: number[] = []) {
+    this.order = this.items.map((_, index) => index).filter((index) => !added.includes(index));
+    if (this.shuffled) {
+      const rest = this.order.filter((index) => index !== start);
+      this.shuffle(rest);
+      this.order = this.items.length ? [start, ...rest] : [];
     }
+    this.position = Math.max(this.order.indexOf(start), 0);
+    this.order.splice(this.position + 1, 0, ...added);
+    this.addedEnd = this.position + 1 + added.length;
+  }
 
-    const rest = indexes.filter((index) => index !== start);
-    this.shuffle(rest);
-    this.order = this.items.length ? [start, ...rest] : [];
-    this.position = 0;
+  /** Mete los temas en ese lugar del orden. En aleatorio los mezcla solo entre ellos. */
+  private insert(items: T[], place: number) {
+    const before = this.order.slice(this.position + 1, place);
+    const last = before.length ? Math.max(...before) : (this.order[this.position] ?? -1);
+    const start = last + 1;
+    const added = this.insertAt(start, items);
+    if (this.shuffled) this.shuffle(added);
+    this.order.splice(place, 0, ...added);
+    this.addedEnd = Math.max(this.addedEnd, place) + added.length;
   }
 
   /** Mete los temas en `start`, corre los índices que ya había y devuelve los nuevos. */

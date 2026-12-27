@@ -20,6 +20,11 @@ export class TrackMenu {
     const items = [
       { icon: 'play_arrow', label: 'Reproducir', run: () => this.playTrack.emit() },
       {
+        icon: 'playlist_play',
+        label: 'Reproducir a continuación',
+        run: () => this.player.playNext([track]),
+      },
+      {
         icon: 'queue_music',
         label: 'Agregar a la cola',
         run: () => this.player.addToQueue([track]),
