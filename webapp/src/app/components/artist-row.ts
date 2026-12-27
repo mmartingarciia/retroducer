@@ -1,7 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { Artist } from '../types/artist';
-import { countLabel } from '../utils/count-label';
 import { Icon } from './icon';
 
 @Component({
@@ -10,18 +8,18 @@ import { Icon } from './icon';
   host: { class: 'block' },
   template: `
     <a
-      [routerLink]="['/artists', artist().name]"
+      [routerLink]="path()"
       class="flex items-center gap-4 border-b border-rule px-2 py-4 hover:bg-rule/50"
     >
-      <span class="min-w-0 flex-1 truncate text-lg font-semibold">{{ artist().name }}</span>
-      <span class="shrink-0 text-muted">{{ count() }}</span>
+      <span class="min-w-0 flex-1 truncate text-lg font-semibold">{{ name() }}</span>
+      <span class="shrink-0 text-muted">{{ detail() }}</span>
       <app-icon name="chevron_right" class="text-2xl" />
     </a>
   `,
 })
 export class ArtistRow {
-  readonly artist = input.required<Artist>();
-  protected readonly count = computed(() =>
-    countLabel(this.artist().albums.length, 'álbum', 'álbumes'),
-  );
+  readonly name = input.required<string>();
+  /** La dirección de su pantalla. */
+  readonly path = input.required<string[]>();
+  readonly detail = input('');
 }

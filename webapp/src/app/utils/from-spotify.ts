@@ -1,8 +1,10 @@
-import type { Album } from '../types/album';
+import type { Album, AlbumInfo } from '../types/album';
+import type { FollowedArtist } from '../types/followed-artist';
 import type { Playlist } from '../types/playlist';
 import type {
   SpotifyAlbum,
   SpotifyAlbumTrack,
+  SpotifyArtist,
   SpotifyPlaylist,
   SpotifyTrack,
 } from '../types/spotify';
@@ -17,6 +19,17 @@ export function toTracks(tracks: (SpotifyTrack | null)[]): Track[] {
 
 export function toAlbum(album: SpotifyAlbum, tracks: SpotifyAlbumTrack[]): Album {
   return {
+    ...toAlbumInfo(album),
+    tracks: tracks.filter(isPlayable).map((track) => toTrack(track, album)),
+  };
+}
+
+export function toFollowedArtist(artist: SpotifyArtist): FollowedArtist {
+  return { id: artist.id, name: artist.name, link: artist.external_urls.spotify ?? null };
+}
+
+export function toAlbumInfo(album: SpotifyAlbum): AlbumInfo {
+  return {
     source: 'spotify',
     id: album.id,
     title: album.name,
@@ -24,7 +37,6 @@ export function toAlbum(album: SpotifyAlbum, tracks: SpotifyAlbumTrack[]): Album
     year: yearOf(album),
     cover: coverOf(album.images),
     link: album.external_urls.spotify,
-    tracks: tracks.filter(isPlayable).map((track) => toTrack(track, album)),
   };
 }
 

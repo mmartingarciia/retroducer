@@ -1,9 +1,10 @@
 import { Directive, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlbumTracksService } from '../services/album-tracks.service';
 import { ContextMenuService } from '../services/context-menu.service';
 import { DeviceService } from '../services/device.service';
 import { PlayerService } from '../services/player.service';
-import type { Album } from '../types/album';
+import type { AlbumInfo } from '../types/album';
 import type { MenuItem } from '../types/menu';
 import { deviceAlbumStatus } from '../utils/device-album-status';
 
@@ -15,10 +16,11 @@ import { deviceAlbumStatus } from '../utils/device-album-status';
 export class AlbumMenu {
   private readonly menu = inject(ContextMenuService);
   private readonly player = inject(PlayerService);
+  private readonly albumTracks = inject(AlbumTracksService);
   private readonly device = inject(DeviceService);
   private readonly router = inject(Router);
 
-  readonly album = input.required<Album>({ alias: 'appAlbumMenu' });
+  readonly album = input.required<AlbumInfo>({ alias: 'appAlbumMenu' });
 
   protected open(event: MouseEvent) {
     const album = this.album();
@@ -30,25 +32,29 @@ export class AlbumMenu {
     });
   }
 
-  private items(album: Album): MenuItem[] {
+  private items(album: AlbumInfo): MenuItem[] {
     return [
-      { icon: 'play_arrow', label: 'Reproducir', run: () => this.player.play(album.tracks) },
+      {
+        icon: 'play_arrow',
+        label: 'Reproducir',
+        run: () => this.albumTracks.use(album, (tracks) => this.player.play(tracks)),
+      },
       {
         icon: 'playlist_play',
         label: 'Reproducir a continuación',
-        run: () => this.player.playNext(album.tracks),
+        run: () => this.albumTracks.use(album, (tracks) => this.player.playNext(tracks)),
       },
       {
         icon: 'queue_music',
         label: 'Agregar a la cola',
-        run: () => this.player.addToQueue(album.tracks),
+        run: () => this.albumTracks.use(album, (tracks) => this.player.addToQueue(tracks)),
       },
       // Lo de Spotify no se puede pasar al aparato
       ...(album.source === 'local' ? this.localItems(album) : []),
     ];
   }
 
-  private localItems(album: Album): MenuItem[] {
+  private localItems(album: AlbumInfo): MenuItem[] {
     const status = deviceAlbumStatus(this.device.state(), album.id);
     return [
       {

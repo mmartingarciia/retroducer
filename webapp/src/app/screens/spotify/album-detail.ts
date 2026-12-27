@@ -6,8 +6,9 @@ import { TrackList } from '../../components/track-list';
 import { SpotifyAuthService } from '../../services/spotify/spotify-auth.service';
 import { SpotifyLibraryService } from '../../services/spotify/spotify-library.service';
 
+/** Cualquier álbum de Spotify, esté guardado o no. */
 @Component({
-  selector: 'app-saved-album-detail',
+  selector: 'app-spotify-album-detail',
   imports: [AlbumSummary, ContentPanel, ListStatus, TrackList],
   template: `
     @if (album(); as album) {
@@ -19,24 +20,26 @@ import { SpotifyLibraryService } from '../../services/spotify/spotify-library.se
       </app-content-panel>
     } @else {
       <app-content-panel heading="Álbum" [canGoBack]="true">
-        <app-list-status [list]="albums" empty="Todavía no guardaste ningún álbum." />
+        <app-list-status [list]="requested()" empty="No encontré este álbum." />
       </app-content-panel>
     }
   `,
 })
-export class SavedAlbumDetail {
+export class SpotifyAlbumDetail {
   private readonly auth = inject(SpotifyAuthService);
-  protected readonly albums = inject(SpotifyLibraryService).albums;
+  private readonly library = inject(SpotifyLibraryService);
 
   /** Viene de la ruta. */
   readonly id = input.required<string>();
-  protected readonly album = computed(() =>
-    this.albums.items().find((album) => album.id === this.id()),
+  protected readonly requested = computed(() => this.library.album(this.id()));
+  private readonly saved = computed(() =>
+    this.library.albums.items().find((album) => album.id === this.id()),
   );
+  protected readonly album = computed(() => this.saved() ?? this.requested().items()[0]);
 
   constructor() {
     effect(() => {
-      if (this.auth.isConnected()) this.albums.load();
+      if (this.auth.isConnected() && !this.saved()) this.requested().load();
     });
   }
 }

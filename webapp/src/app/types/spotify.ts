@@ -30,8 +30,14 @@ export interface SpotifyAlbum {
   external_urls: { spotify?: string };
 }
 
-export interface SpotifySavedAlbum extends SpotifyAlbum {
+export interface SpotifyFullAlbum extends SpotifyAlbum {
   tracks: SpotifyPage<SpotifyAlbumTrack>;
+}
+
+export interface SpotifyArtist {
+  id: string;
+  name: string;
+  external_urls: { spotify?: string };
 }
 
 export interface SpotifyPlaylist {

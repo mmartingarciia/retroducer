@@ -1,7 +1,8 @@
 import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlbumTracksService } from '../services/album-tracks.service';
 import { PlayerService } from '../services/player.service';
-import type { Album } from '../types/album';
+import type { AlbumInfo } from '../types/album';
 import { AlbumMenu } from '../directives/album-menu';
 import { AlbumCard } from './album-card';
 
@@ -15,15 +16,20 @@ import { AlbumCard } from './album-card';
         [album]="album"
         [appAlbumMenu]="album"
         (open)="router.navigate([path(), album.id])"
-        (play)="player.play(album.tracks)"
+        (play)="play(album)"
       />
     }
   `,
 })
 export class AlbumGrid {
-  protected readonly player = inject(PlayerService);
+  private readonly player = inject(PlayerService);
+  private readonly albumTracks = inject(AlbumTracksService);
   protected readonly router = inject(Router);
-  readonly albums = input.required<Album[]>();
+  readonly albums = input.required<AlbumInfo[]>();
   /** Dónde está la pantalla de cada álbum. */
   readonly path = input('/albums');
+
+  protected play(album: AlbumInfo) {
+    this.albumTracks.use(album, (tracks) => this.player.play(tracks));
+  }
 }

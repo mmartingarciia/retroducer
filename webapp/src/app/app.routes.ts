@@ -7,10 +7,12 @@ import { Search } from './screens/library/search';
 import { Tracks } from './screens/library/tracks';
 import { Device } from './screens/device/device';
 import { Callback } from './screens/callback/callback';
+import { SpotifyAlbumDetail } from './screens/spotify/album-detail';
+import { SpotifyArtistDetail } from './screens/spotify/artist-detail';
+import { FollowedArtists } from './screens/spotify/followed-artists';
 import { LikedTracks } from './screens/spotify/liked-tracks';
 import { PlaylistDetail } from './screens/spotify/playlist-detail';
 import { Playlists } from './screens/spotify/playlists';
-import { SavedAlbumDetail } from './screens/spotify/saved-album-detail';
 import { SavedAlbums } from './screens/spotify/saved-albums';
 import { SpotifyAccount } from './screens/spotify/account';
 
@@ -27,7 +29,9 @@ export const routes: Routes = [
   { path: 'spotify/playlists/:id', component: PlaylistDetail },
   { path: 'spotify/liked', component: LikedTracks },
   { path: 'spotify/albums', component: SavedAlbums },
-  { path: 'spotify/albums/:id', component: SavedAlbumDetail },
+  { path: 'spotify/albums/:id', component: SpotifyAlbumDetail },
+  { path: 'spotify/artists', component: FollowedArtists },
+  { path: 'spotify/artists/:id', component: SpotifyArtistDetail },
   { path: 'spotify/account', component: SpotifyAccount },
   { path: 'callback', component: Callback },
   { path: '**', redirectTo: '' },

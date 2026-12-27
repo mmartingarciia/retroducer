@@ -21,6 +21,8 @@ const SCOPES = [
   'playlist-read-private',
   'playlist-read-collaborative',
   'user-library-read',
+  // Artistas que seguís
+  'user-follow-read',
 ];
 
 interface TokenResponse {

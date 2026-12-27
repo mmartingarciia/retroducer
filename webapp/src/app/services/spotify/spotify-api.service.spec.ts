@@ -131,4 +131,30 @@ describe('SpotifyApiService', () => {
       duration: 61,
     });
   });
+
+  it('trae todos los artistas seguidos, desde el último de cada página', async () => {
+    const artist = (id: string) => ({ id, name: id, external_urls: {} });
+    const artists = await collect(api.getFollowedArtists(), {
+      '/me/following?type=artist&limit=50': {
+        artists: { items: [artist('a'), artist('b')], next: 'hay más', cursors: { after: 'b' } },
+      },
+      '/me/following?type=artist&limit=50&after=b': {
+        artists: { items: [artist('c')], next: null, cursors: { after: null } },
+      },
+    });
+    expect(artists.map((a) => a.name)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('avisa que hay que reconectar si a la sesión le falta un permiso', async () => {
+    const reading = api.getFollowedArtists().next();
+    await settle();
+    http
+      .expectOne(() => true)
+      .flush(
+        { error: { status: 403, message: 'Insufficient client scope' } },
+        { status: 403, statusText: 'Forbidden' },
+      );
+    const error = await reading.catch((reason) => reason);
+    expect(api.describe(error)).toContain('volvé a conectar');
+  });
 });
