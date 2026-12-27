@@ -6,6 +6,7 @@ import { SpotifySource } from './audio/spotify-source';
 import { Queue } from './queue';
 
 const RESTART_AFTER_SECONDS = 3;
+const VOLUME_KEY = 'player_volume';
 
 /** La cola y los controles. El sonido sale de una fuente distinta según de dónde es el tema. */
 @Injectable({ providedIn: 'root' })
@@ -51,6 +52,7 @@ export class PlayerService {
         }),
       });
     }
+    this.setVolume(savedVolume());
   }
 
   /** Reemplaza la cola y arranca. Sin `start`, la cola decide por dónde empezar. */
@@ -110,10 +112,12 @@ export class PlayerService {
     this.progress.set(time);
   }
 
+  /** Vale para las dos fuentes, y se acuerda para la próxima vez. */
   setVolume(volume: number) {
     const level = Math.min(Math.max(volume, 0), 1);
     for (const source of Object.values(this.sources)) source.setVolume(level);
     this.volume.set(level);
+    localStorage.setItem(VOLUME_KEY, String(level));
   }
 
   /** Si no había nada sonando o la cola ya terminó, arranca con lo que se sumó. */
@@ -154,4 +158,10 @@ export class PlayerService {
     this.upcoming.set(this.queue.upcoming);
     this.isShuffled.set(this.queue.isShuffled);
   }
+}
+
+/** El de la última vez, o el máximo si nunca se tocó. */
+function savedVolume(): number {
+  const volume = parseFloat(localStorage.getItem(VOLUME_KEY) ?? '');
+  return Number.isNaN(volume) ? 1 : volume;
 }

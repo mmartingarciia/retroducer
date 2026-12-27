@@ -26,7 +26,10 @@ class FakeSource implements AudioSource {
     this.log.push(`${this.name} sigue`);
   }
   seek() {}
-  setVolume() {}
+  volume = -1;
+  setVolume(volume: number) {
+    this.volume = volume;
+  }
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -45,6 +48,19 @@ describe('PlayerService', () => {
     });
     return { player: TestBed.inject(PlayerService), local, spotify, log };
   }
+
+  it('arranca con el último volumen, en las dos fuentes', () => {
+    expect(setup().player.volume()).toBe(1);
+    TestBed.inject(PlayerService).setVolume(0.35);
+
+    TestBed.resetTestingModule();
+    const { player, local, spotify } = setup();
+    expect([player.volume(), local.volume, spotify.volume]).toEqual([0.35, 0.35, 0.35]);
+
+    player.setVolume(0);
+    TestBed.resetTestingModule();
+    expect(setup().player.volume()).toBe(0);
+  });
 
   it('mezcla las dos fuentes en una cola, y calla una antes de que suene la otra', async () => {
     const { player, local, spotify, log } = setup();
