@@ -33,7 +33,10 @@ export class SavedSort<T> {
   }
 }
 
+// Uno solo para todas las comparaciones: con miles de temas, crearlo cada vez es lento
+const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+
 /** Alfabético, sin que molesten las tildes ni las mayúsculas, y con el 2 antes que el 10. */
 export function compareText(a: string, b: string): number {
-  return a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true });
+  return collator.compare(a, b);
 }

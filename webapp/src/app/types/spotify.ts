@@ -12,6 +12,7 @@ export interface SpotifyAlbumTrack {
   is_local: boolean;
   is_playable?: boolean;
   duration_ms: number;
+  disc_number: number;
   track_number: number;
   external_urls: { spotify?: string };
   artists: { name: string }[];
@@ -19,6 +20,12 @@ export interface SpotifyAlbumTrack {
 
 export interface SpotifyTrack extends SpotifyAlbumTrack {
   album: SpotifyAlbum;
+}
+
+/** Un tema dentro de una playlist o de Me gusta. */
+export interface SpotifyAddedTrack {
+  added_at: string | null; // las playlists muy viejas no la tienen
+  track: SpotifyTrack | null;
 }
 
 export interface SpotifyAlbum {

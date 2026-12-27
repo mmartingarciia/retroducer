@@ -5,6 +5,7 @@ import type { Album, AlbumInfo } from '../../types/album';
 import type { FollowedArtist } from '../../types/followed-artist';
 import type { Playlist } from '../../types/playlist';
 import type {
+  SpotifyAddedTrack,
   SpotifyAlbum,
   SpotifyAlbumTrack,
   SpotifyArtist,
@@ -16,6 +17,7 @@ import type {
 import type { SpotifyResults } from '../../types/spotify-results';
 import type { Track } from '../../types/track';
 import {
+  toAddedTracks,
   toAlbum,
   toAlbumInfo,
   toFollowedArtist,
@@ -48,8 +50,8 @@ export class SpotifyApiService {
 
   /** Los Me gusta, del más nuevo al más viejo. Llegan de a páginas. */
   async *getLikedTracks(): AsyncGenerator<Track[]> {
-    for await (const items of this.getPages<{ track: SpotifyTrack | null }>('/me/tracks')) {
-      yield toTracks(items.map(({ track }) => track));
+    for await (const items of this.getPages<SpotifyAddedTrack>('/me/tracks')) {
+      yield toAddedTracks(items);
     }
   }
 
@@ -109,8 +111,9 @@ export class SpotifyApiService {
 
   async *getPlaylistTracks(id: string): AsyncGenerator<Track[]> {
     const path = `/playlists/${encodeURIComponent(id)}/items`;
-    for await (const items of this.getPages<{ item: SpotifyTrack | null }>(path)) {
-      yield toTracks(items.map(({ item }) => item));
+    const pages = this.getPages<{ added_at: string | null; item: SpotifyTrack | null }>(path);
+    for await (const items of pages) {
+      yield toAddedTracks(items.map(({ added_at, item }) => ({ added_at, track: item })));
     }
   }
 

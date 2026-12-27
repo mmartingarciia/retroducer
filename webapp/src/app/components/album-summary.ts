@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { AlbumMenu } from '../directives/album-menu';
 import { PlayerService } from '../services/player.service';
+import { TrackSortService } from '../services/track-sort.service';
 import type { Album } from '../types/album';
 import { countLabel } from '../utils/count-label';
 import { Cover } from './cover';
@@ -19,10 +20,7 @@ import { OpenInSpotify } from './spotify/open-in-spotify';
       <ng-content />
       <p class="mb-4 text-muted">{{ count() }}</p>
       <div class="flex flex-wrap items-center gap-3">
-        <app-play-button
-          [label]="'Reproducir ' + album().title"
-          (click)="player.play(album().tracks)"
-        />
+        <app-play-button [label]="'Reproducir ' + album().title" (click)="play()" />
         @if (album().source === 'local') {
           <app-send-to-device [albumId]="album().id" />
         }
@@ -34,7 +32,15 @@ import { OpenInSpotify } from './spotify/open-in-spotify';
   `,
 })
 export class AlbumSummary {
-  protected readonly player = inject(PlayerService);
+  private readonly sort = inject(TrackSortService);
+  private readonly player = inject(PlayerService);
   readonly album = input.required<Album>();
+  /** Si abajo se pueden ordenar los temas, el play sigue ese orden. */
+  readonly sortable = input(false);
   protected readonly count = computed(() => countLabel(this.album().tracks.length, 'tema'));
+
+  protected play() {
+    const { tracks } = this.album();
+    this.player.play(this.sortable() ? this.sort.apply(tracks) : tracks);
+  }
 }

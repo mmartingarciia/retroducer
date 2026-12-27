@@ -13,10 +13,10 @@ import { SpotifyLibraryService } from '../../services/spotify/spotify-library.se
   template: `
     @if (album(); as album) {
       <app-content-panel [heading]="album.title" [canGoBack]="true">
-        <app-album-summary [album]="album">
+        <app-album-summary [album]="album" [sortable]="true">
           <p class="text-lg font-semibold">{{ album.artist }}</p>
         </app-album-summary>
-        <app-track-list [searchable]="true" [tracks]="album.tracks" />
+        <app-track-list [searchable]="true" [sortable]="true" [tracks]="album.tracks" />
       </app-content-panel>
     } @else {
       <app-content-panel heading="Álbum" [canGoBack]="true">

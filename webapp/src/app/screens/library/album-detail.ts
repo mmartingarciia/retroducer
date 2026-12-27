@@ -12,14 +12,14 @@ import { LocalAudioService } from '../../services/local-audio.service';
   template: `
     @if (album(); as album) {
       <app-content-panel [heading]="album.title" [canGoBack]="true">
-        <app-album-summary [album]="album">
+        <app-album-summary [album]="album" [sortable]="true">
           <a
             [routerLink]="['/artists', album.artist]"
             class="text-lg font-semibold hover:underline"
             >{{ album.artist }}</a
           >
         </app-album-summary>
-        <app-track-list [searchable]="true" [tracks]="album.tracks" />
+        <app-track-list [searchable]="true" [sortable]="true" [tracks]="album.tracks" />
       </app-content-panel>
     } @else {
       <app-content-panel heading="Álbum" [canGoBack]="true">

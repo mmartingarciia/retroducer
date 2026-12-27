@@ -10,7 +10,7 @@ import { LocalAudioService } from '../../services/local-audio.service';
   template: `
     <app-content-panel heading="Temas">
       <app-library-status />
-      <app-track-list [tracks]="library.tracks()" [showAlbum]="true" />
+      <app-track-list [tracks]="library.tracks()" [showAlbum]="true" [sortable]="true" />
     </app-content-panel>
   `,
 })

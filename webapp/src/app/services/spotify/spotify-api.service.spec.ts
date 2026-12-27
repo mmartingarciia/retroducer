@@ -108,11 +108,12 @@ describe('SpotifyApiService', () => {
         next: 'hay más',
       },
       '/playlists/p/items?limit=50&offset=50': {
-        items: [{ item: track('dos', { album }) }],
+        items: [{ added_at: '2026-01-02T00:00:00Z', item: track('dos', { album }) }],
         next: null,
       },
     });
     expect(tracks.map((t) => t.title)).toEqual(['uno', 'dos']);
+    expect(tracks[1].addedAt).toBe('2026-01-02T00:00:00Z');
   });
 
   it('completa los álbumes largos y les pone sus datos a los temas', async () => {

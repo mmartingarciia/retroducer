@@ -2,6 +2,7 @@ import type { Album, AlbumInfo } from '../types/album';
 import type { FollowedArtist } from '../types/followed-artist';
 import type { Playlist } from '../types/playlist';
 import type {
+  SpotifyAddedTrack,
   SpotifyAlbum,
   SpotifyAlbumTrack,
   SpotifyArtist,
@@ -14,6 +15,12 @@ import type { Track } from '../types/track';
 export function toTracks(tracks: (SpotifyTrack | null)[]): Track[] {
   return tracks.flatMap((track) =>
     track && isPlayable(track) ? [toTrack(track, track.album)] : [],
+  );
+}
+
+export function toAddedTracks(items: SpotifyAddedTrack[]): Track[] {
+  return items.flatMap(({ track, added_at }) =>
+    toTracks([track]).map((added) => ({ ...added, addedAt: added_at ?? undefined })),
   );
 }
 
@@ -61,11 +68,13 @@ function toTrack(track: SpotifyAlbumTrack, album: SpotifyAlbum): Track {
     id: track.uri,
     title: track.name,
     artist: names(track.artists),
+    mainArtist: track.artists[0]?.name,
     albumArtist: names(album.artists),
     composer: null,
     genre: null,
     album: album.name,
     year: yearOf(album),
+    discNumber: track.disc_number,
     trackNumber: track.track_number,
     duration: track.duration_ms / 1000,
     cover: coverOf(album.images),

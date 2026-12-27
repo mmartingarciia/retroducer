@@ -38,4 +38,23 @@ describe('TrackList', () => {
     expect(page.textContent).toContain('Ningún tema coincide');
     expect(search('')).toHaveLength(3);
   });
+
+  it('ordenada, la cola sigue el orden que se ve', () => {
+    const play = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [{ provide: PlayerService, useValue: { play, currentTrack: signal(null) } }],
+    });
+    const fixture = TestBed.createComponent(TrackList);
+    const [uno, dos] = [track('Uno', 'Beto'), track('Dos', 'Ana')];
+    fixture.componentRef.setInput('tracks', [uno, dos]);
+    fixture.componentRef.setInput('sortable', true);
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLElement>('app-pill-button')!.click();
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Orden: por artista');
+    page.querySelector<HTMLElement>('app-track-row')!.click();
+    expect(play).toHaveBeenCalledWith([dos, uno], 0);
+  });
 });

@@ -6,6 +6,7 @@ import { ListStatus } from '../../components/spotify/list-status';
 import { OpenInSpotify } from '../../components/spotify/open-in-spotify';
 import { TrackList } from '../../components/track-list';
 import { PlayerService } from '../../services/player.service';
+import { TrackSortService } from '../../services/track-sort.service';
 import { SpotifyAuthService } from '../../services/spotify/spotify-auth.service';
 import { SpotifyLibraryService } from '../../services/spotify/spotify-library.service';
 import { countLabel } from '../../utils/count-label';
@@ -25,7 +26,7 @@ import { countLabel } from '../../utils/count-label';
               <app-play-button
                 class="mb-3 block"
                 [label]="'Reproducir ' + playlist.title"
-                (click)="player.play(tracks().items())"
+                (click)="player.play(sort.apply(tracks().items()))"
               />
             }
             @if (playlist.link; as link) {
@@ -34,7 +35,12 @@ import { countLabel } from '../../utils/count-label';
           </div>
         </div>
         <app-list-status [list]="tracks()" empty="Esta playlist no tiene temas para reproducir." />
-        <app-track-list [searchable]="true" [tracks]="tracks().items()" [showAlbum]="true" />
+        <app-track-list
+          [searchable]="true"
+          [sortable]="true"
+          [tracks]="tracks().items()"
+          [showAlbum]="true"
+        />
       </app-content-panel>
     } @else {
       <app-content-panel heading="Playlist" [canGoBack]="true">
@@ -46,6 +52,7 @@ import { countLabel } from '../../utils/count-label';
 export class PlaylistDetail {
   private readonly auth = inject(SpotifyAuthService);
   protected readonly player = inject(PlayerService);
+  protected readonly sort = inject(TrackSortService);
   protected readonly library = inject(SpotifyLibraryService);
 
   /** Viene de la ruta. */
