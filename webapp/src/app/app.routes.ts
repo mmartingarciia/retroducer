@@ -6,7 +6,8 @@ import { Artists } from './screens/library/artists';
 import { Search } from './screens/library/search';
 import { Tracks } from './screens/library/tracks';
 import { Device } from './screens/device/device';
-import { CallbackComponent } from './screens/callback/callback';
+import { Callback } from './screens/callback/callback';
+import { SpotifyAccount } from './screens/spotify/account';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'albums' },
@@ -17,6 +18,7 @@ export const routes: Routes = [
   { path: 'tracks', component: Tracks },
   { path: 'search', component: Search },
   { path: 'device', component: Device },
-  { path: 'callback', component: CallbackComponent },
+  { path: 'spotify/account', component: SpotifyAccount },
+  { path: 'callback', component: Callback },
   { path: '**', redirectTo: '' },
 ];

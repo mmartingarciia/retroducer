@@ -22,7 +22,7 @@ const VIEWS: AppView[] = [
       { path: '/tracks', label: 'Temas' },
     ],
   },
-  { id: 'spotify', label: 'Spotify', disabled: true, links: [] },
+  { id: 'spotify', label: 'Spotify', links: [{ path: '/spotify/account', label: 'Cuenta' }] },
   { id: 'device', label: 'Dispositivo', links: [{ path: '/device', label: 'Álbumes' }] },
 ];
 

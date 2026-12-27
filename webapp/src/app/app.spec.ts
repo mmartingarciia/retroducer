@@ -14,18 +14,13 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('muestra las secciones de Mi música y deja Spotify deshabilitado', async () => {
+  it('muestra las secciones de Mi música', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
 
     const links = [...page.querySelectorAll('nav a')].map((a) => a.textContent?.trim());
     expect(links).toEqual(['Álbumes', 'Artistas', 'Temas']);
-
-    const spotify = [...page.querySelectorAll('button')].find(
-      (b) => b.textContent?.trim() === 'Spotify',
-    );
-    expect(spotify?.disabled).toBe(true);
   });
 
   it('en Dispositivo cambia el panel y avisa si no lo encuentra', async () => {

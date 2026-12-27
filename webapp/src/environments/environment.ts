@@ -1,7 +1,4 @@
 export const environment = {
-    production: false,
-    spotify: {
-        clientId: '',     // <--- PEGA TU CLIENT ID AQUI
-        clientSecret: ''  // <--- PEGA TU CLIENT SECRET AQUI
-    }
+  // El Client ID de tu app en developer.spotify.com. No es secreto; el Client Secret no hace falta.
+  spotifyClientId: '',
 };

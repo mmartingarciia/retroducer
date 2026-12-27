@@ -45,9 +45,17 @@ Hace falta **Node 22.9 o más nuevo** y **ffmpeg**, que convierte los temas para
    npm --prefix backend start
    ```
 
-4. Entrar a `http://localhost:3000`. Solo responde en esta compu.
+4. Entrar a `http://127.0.0.1:3000`. Solo responde en esta compu.
 
-Para programar la web conviene, con el back andando, `npm --prefix webapp start` y entrar a `http://localhost:4200`: ahí los cambios se ven al guardar.
+Para programar la web conviene, con el back andando, `npm --prefix webapp start` y entrar a `http://127.0.0.1:4200`: ahí los cambios se ven al guardar.
+
+### Conectar Spotify
+
+Hace falta una cuenta Premium. Por ahora solo se conecta la cuenta.
+
+1. En [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), crear una app con **Web API** y **Web Playback SDK**, y este *Redirect URI*: `http://127.0.0.1:3000/callback`.
+2. Copiar el **Client ID** en `webapp/src/environments/environment.ts` y compilar la web. El *Client Secret* no se usa.
+3. En la app: **Spotify → Cuenta → Conectar con Spotify**.
 
 Los tests de la web:
 

@@ -127,7 +127,7 @@ app.get(/^\/(?!api\/)/, (req, res) => {
 });
 
 // ─────────────────────────────────────────────
-// Start server. Only for this computer: the web app carries the Spotify keys
+// Start server. Only for this computer: there is no login, and it can delete albums from the device
 // ─────────────────────────────────────────────
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`\n🎵 Retroducer Backend running at http://localhost:${PORT}`);
