@@ -1,8 +1,8 @@
 const express = require('express');
 
-const COMMANDS = ['next', 'previous'];
+const COMMANDS = ['next', 'previous', 'toggle'];
 
-// Lets the system (the mouse side buttons) control the player, which lives in the web app
+// Lets the system (the mouse buttons) control the player, which lives in the web app
 const router = express.Router();
 const listeners = new Set();
 
@@ -18,7 +18,7 @@ router.get('/', (req, res) => {
 });
 
 // ─────────────────────────────────────────────
-// POST /api/remote/next, POST /api/remote/previous
+// POST /api/remote/next, POST /api/remote/previous, POST /api/remote/toggle
 // ─────────────────────────────────────────────
 router.post('/:command', (req, res) => {
   const { command } = req.params;

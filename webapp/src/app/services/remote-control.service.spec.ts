@@ -6,7 +6,7 @@ describe('RemoteControlService', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('pasa las órdenes al reproductor e ignora las que no conoce', () => {
-    const player = { next: vi.fn(), prev: vi.fn() };
+    const player = { next: vi.fn(), prev: vi.fn(), togglePlay: vi.fn() };
     let source!: { onmessage: (message: { data: string }) => void };
     vi.stubGlobal(
       'EventSource',
@@ -25,5 +25,7 @@ describe('RemoteControlService', () => {
     expect([player.next.mock.calls.length, player.prev.mock.calls.length]).toEqual([1, 0]);
     source.onmessage({ data: 'previous' });
     expect(player.prev).toHaveBeenCalledOnce();
+    source.onmessage({ data: 'toggle' });
+    expect(player.togglePlay).toHaveBeenCalledOnce();
   });
 });
