@@ -2,10 +2,12 @@ import { Directive, inject, input, output } from '@angular/core';
 import { ContextMenuService } from '../services/context-menu.service';
 import { Player } from '../services/player';
 import type { Track } from '../types/track';
+import { TouchHold } from './touch-hold';
 
-/** Clic derecho sobre un tema. Reproducirlo depende de la lista, así que solo avisa. */
+/** Clic derecho, o mantener apretado, sobre un tema. Reproducirlo depende de la lista, así que solo avisa. */
 @Directive({
   selector: '[appTrackMenu]',
+  hostDirectives: [TouchHold],
   host: { '(contextmenu)': 'open($event)' },
 })
 export class TrackMenu {

@@ -60,9 +60,9 @@ describe('Menú de clic derecho', () => {
     expect(page.querySelector('[role=menu]')).toBeNull();
   });
 
-  it('no aparece al mantener apretado en el celular', async () => {
+  it('también aparece al mantener apretado en el celular', async () => {
     const { page, rightClick } = await setup();
-    expect((await rightClick('touch')).defaultPrevented).toBe(false);
-    expect(page.querySelector('[role=menu]')).toBeNull();
+    expect((await rightClick('touch')).defaultPrevented).toBe(true);
+    expect(page.querySelector('[role=menu]')).not.toBeNull();
   });
 });

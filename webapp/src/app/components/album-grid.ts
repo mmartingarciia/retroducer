@@ -14,6 +14,7 @@ import { AlbumCard } from './album-card';
     @for (album of albums(); track album.id) {
       <app-album-card
         [album]="album"
+        [hasMenu]="true"
         [appAlbumMenu]="album"
         (open)="router.navigate([path(), album.id])"
         (play)="play(album)"

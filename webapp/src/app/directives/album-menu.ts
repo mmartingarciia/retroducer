@@ -8,10 +8,12 @@ import type { AlbumInfo } from '../types/album';
 import type { MenuItem } from '../types/menu';
 import { deviceAlbumStatus } from '../utils/device-album-status';
 import { IS_REMOTE } from '../utils/is-remote';
+import { TouchHold } from './touch-hold';
 
-/** Clic derecho sobre un álbum. */
+/** Clic derecho, o mantener apretado, sobre un álbum. */
 @Directive({
   selector: '[appAlbumMenu]',
+  hostDirectives: [TouchHold],
   host: { '(contextmenu)': 'open($event)' },
 })
 export class AlbumMenu {

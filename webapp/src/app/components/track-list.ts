@@ -44,6 +44,7 @@ import { TrackRow } from './track-row';
         [position]="row.index + 1"
         [subtitle]="showAlbum() ? albumLabel(track) : null"
         [active]="track.id === player.currentTrack()?.id"
+        [hasMenu]="true"
         [appTrackMenu]="track"
         (playTrack)="player.play(sorted(), row.index)"
         (click)="player.play(sorted(), row.index)"

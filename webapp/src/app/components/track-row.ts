@@ -1,20 +1,25 @@
 import { Component, computed, input } from '@angular/core';
 import type { Track } from '../types/track';
 import { formatTime } from '../utils/format-time';
+import { MenuButton } from './menu-button';
 
 /** Fila de un tema. El clic se escucha directo en <app-track-row>. */
 @Component({
   selector: 'app-track-row',
+  imports: [MenuButton],
   // Las filas que no se ven no se dibujan: hay listas de miles de temas
-  host: { class: 'block [content-visibility:auto] [contain-intrinsic-size:auto_4.5rem]' },
+  host: {
+    class:
+      'flex items-center border-b border-rule hover:bg-rule/50 [content-visibility:auto] [contain-intrinsic-size:auto_4.5rem]',
+  },
   template: `
     <button
       type="button"
-      class="flex w-full items-center gap-4 border-b border-rule px-2 py-3 text-left hover:bg-rule/50"
+      class="flex min-w-0 flex-1 items-center gap-3 py-3 text-left md:gap-4 md:px-2"
       [class.text-terracotta]="active()"
       [attr.aria-current]="active() || null"
     >
-      <span class="w-7 shrink-0 text-right tabular-nums" [class.text-muted]="!active()">
+      <span class="min-w-6 shrink-0 text-right md:w-7 tabular-nums" [class.text-muted]="!active()">
         {{ position() }}
       </span>
       <span class="min-w-0 flex-1">
@@ -33,9 +38,12 @@ import { formatTime } from '../utils/format-time';
         <span class="hidden max-w-[40%] truncate text-muted md:block">{{ track().artist }}</span>
       }
       @if (showTime()) {
-        <span class="w-12 shrink-0 text-right tabular-nums text-muted">{{ time() }}</span>
+        <span class="shrink-0 text-right md:w-12 tabular-nums text-muted">{{ time() }}</span>
       }
     </button>
+    @if (hasMenu()) {
+      <app-menu-button class="-mr-3" [name]="track().title" />
+    }
   `,
 })
 export class TrackRow {
@@ -45,6 +53,8 @@ export class TrackRow {
   readonly active = input(false);
   readonly showArtist = input(true);
   readonly showTime = input(true);
+  /** Si la fila tiene menú: agrega los tres puntos. */
+  readonly hasMenu = input(false);
 
   protected readonly time = computed(() => formatTime(this.track().duration));
 }

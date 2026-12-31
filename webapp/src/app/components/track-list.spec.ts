@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { ContextMenuService } from '../services/context-menu.service';
 import { Player } from '../services/player';
 import type { Track } from '../types/track';
 import { TrackList } from './track-list';
@@ -37,6 +38,21 @@ describe('TrackList', () => {
     expect(search('disco')).toHaveLength(0);
     expect(page.textContent).toContain('Ningún tema coincide');
     expect(search('')).toHaveLength(3);
+  });
+
+  it('los tres puntos abren el menú sin reproducir el tema', () => {
+    const play = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [{ provide: Player, useValue: { play, currentTrack: signal(null) } }],
+    });
+    const fixture = TestBed.createComponent(TrackList);
+    fixture.componentRef.setInput('tracks', [track('Uno', 'Ana')]);
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLElement>('[aria-label="Opciones de Uno"]')!.click();
+    expect(TestBed.inject(ContextMenuService).current()?.menu.label).toBe('Uno');
+    expect(play).not.toHaveBeenCalled();
   });
 
   it('ordenada, la cola sigue el orden que se ve', () => {

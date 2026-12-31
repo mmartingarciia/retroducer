@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, input, output } from '@angular/core';
 import type { Album } from '../types/album';
 import { Cover } from './cover';
+import { MenuButton } from './menu-button';
 import { PlayButton } from './play-button';
 
 const DOUBLE_CLICK_MS = 250;
@@ -8,15 +9,17 @@ const DOUBLE_CLICK_MS = 250;
 /** Un clic abre el álbum; doble clic o el botón de play lo ponen a sonar. */
 @Component({
   selector: 'app-album-card',
-  imports: [Cover, PlayButton],
+  imports: [Cover, MenuButton, PlayButton],
   host: { class: 'group relative block' },
   template: `
     <button type="button" class="block w-full text-left" (click)="onClick($event)">
       <app-cover [album]="album()" />
-      <span class="mt-2 block truncate text-lg font-semibold leading-snug" [title]="album().title">
-        {{ album().title }}
+      <span class="mt-2 block" [class]="hasMenu() ? '[@media(hover:none)]:pr-9' : ''">
+        <span class="block truncate text-lg font-semibold leading-snug" [title]="album().title">
+          {{ album().title }}
+        </span>
+        <span class="block truncate text-muted">{{ album().artist }}</span>
       </span>
-      <span class="block truncate text-muted">{{ album().artist }}</span>
     </button>
 
     <!-- Misma caja que la tapa, para apoyar el botón en su esquina -->
@@ -30,10 +33,16 @@ const DOUBLE_CLICK_MS = 250;
         (click)="play.emit()"
       />
     </div>
+
+    @if (hasMenu()) {
+      <app-menu-button class="absolute -right-2 bottom-1" [name]="album().title" />
+    }
   `,
 })
 export class AlbumCard {
   readonly album = input.required<Pick<Album, 'id' | 'title' | 'artist' | 'cover'>>();
+  /** Si la tarjeta tiene menú: agrega los tres puntos. */
+  readonly hasMenu = input(false);
   readonly open = output<void>();
   readonly play = output<void>();
 
