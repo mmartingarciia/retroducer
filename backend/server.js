@@ -5,16 +5,16 @@ const path = require('path');
 const mm = require('music-metadata');
 const { LIBRARY_ROOT, getAlbums, getTracks } = require('./library');
 const deviceRoutes = require('./device/routes');
-const remoteRoutes = require('./remote');
+const remoteRoutes = require('./remote/routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const WEB_ROOT = path.join(__dirname, '../webapp/dist/webapp/browser');
 
 app.use(cors());
+app.use('/api/remote', remoteRoutes); // before the general JSON limit: it has its own
 app.use(express.json());
 app.use('/api/device', deviceRoutes);
-app.use('/api/remote', remoteRoutes);
 
 // ─────────────────────────────────────────────
 // GET /api/library

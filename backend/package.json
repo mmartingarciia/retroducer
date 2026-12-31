@@ -6,7 +6,8 @@
   "scripts": {
     "simulator": "node device/simulator.js",
     "start": "node --env-file-if-exists=.env server.js",
-    "dev": "nodemon --exec \"node --env-file-if-exists=.env\" server.js"
+    "dev": "nodemon --exec \"node --env-file-if-exists=.env\" server.js",
+    "test": "node --test"
   },
   "dependencies": {
     "cors": "^2.8.5",
