@@ -19,7 +19,7 @@ import { Icon } from '../icon';
         max="1"
         step="0.01"
         aria-label="Volumen"
-        class="w-28 accent-mustard"
+        class="w-full min-w-0 flex-1 accent-mustard"
         [value]="player.volume()"
         (input)="player.setVolume(slider.valueAsNumber)"
       />

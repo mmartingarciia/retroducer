@@ -13,8 +13,7 @@ import { TrackRow } from '../track-row';
   // Para que al arrastrar hasta el borde la lista siga bajando
   hostDirectives: [CdkScrollable],
   host: {
-    class:
-      'block max-h-[50vh] overflow-y-auto scrollbar-bean rounded-t-panel bg-cream p-5 text-ink ring-4 ring-forest',
+    class: 'block overflow-y-auto scrollbar-bean bg-cream p-5 text-ink',
   },
   template: `
     <h2 class="mb-2 font-title text-2xl">Sigue</h2>

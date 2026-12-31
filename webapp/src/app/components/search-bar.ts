@@ -17,7 +17,7 @@ import { Icon } from './icon';
         spellcheck="false"
         class="w-full min-w-0 bg-transparent placeholder:text-muted focus:outline-none"
         [placeholder]="placeholder()"
-        [attr.aria-label]="placeholder()"
+        [attr.aria-label]="label() || placeholder()"
         [value]="value()"
         (input)="value.set(field.value)"
       />
@@ -27,6 +27,8 @@ import { Icon } from './icon';
 export class SearchBar {
   readonly value = model('');
   readonly placeholder = input('Buscar');
+  /** Para el lector de pantalla, si el texto que se ve es más corto. */
+  readonly label = input('');
   /** Con borde, para que se distinga sobre el panel crema. */
   readonly outlined = input(false);
 }

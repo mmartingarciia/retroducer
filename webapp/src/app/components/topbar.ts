@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { NavigationStart, Router, RouterLink } from '@angular/router';
 import { ViewService } from '../services/view.service';
+import { IS_NARROW } from '../utils/is-narrow';
 import { SearchBar } from './search-bar';
 import { ViewSwitch } from './view-switch';
 
@@ -15,7 +16,8 @@ import { ViewSwitch } from './view-switch';
       <a routerLink="/" class="font-title text-3xl md:text-4xl">Retroducer</a>
       <app-search-bar
         class="min-w-0 flex-1 md:order-last md:ml-auto md:max-w-80"
-        [placeholder]="view.current().search.placeholder"
+        [placeholder]="isNarrow() ? 'Buscar' : view.current().search.placeholder"
+        [label]="view.current().search.placeholder"
         [value]="query()"
         (valueChange)="search($event)"
       />
@@ -33,6 +35,7 @@ export class Topbar {
   private readonly router = inject(Router);
 
   protected readonly view = inject(ViewService);
+  protected readonly isNarrow = inject(IS_NARROW);
   protected readonly query = signal(this.queryIn(inject(Location).path()));
 
   constructor() {
