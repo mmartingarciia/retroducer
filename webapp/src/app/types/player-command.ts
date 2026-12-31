@@ -1,4 +1,4 @@
-import type { PlayerService } from '../services/player.service';
+import type { Player } from '../services/player';
 
 /** Lo que se le puede pedir al reproductor desde afuera de la página. */
 export const PLAYER_COMMANDS = [
@@ -14,7 +14,7 @@ export const PLAYER_COMMANDS = [
   'toggleShuffle',
   'seek',
   'setVolume',
-] as const satisfies readonly (keyof PlayerService)[];
+] as const satisfies readonly (keyof Player)[];
 
 export interface PlayerCommand {
   name: (typeof PLAYER_COMMANDS)[number];

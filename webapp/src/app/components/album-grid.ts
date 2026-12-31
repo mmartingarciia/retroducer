@@ -1,7 +1,7 @@
 import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlbumTracksService } from '../services/album-tracks.service';
-import { PlayerService } from '../services/player.service';
+import { Player } from '../services/player';
 import type { AlbumInfo } from '../types/album';
 import { AlbumMenu } from '../directives/album-menu';
 import { AlbumCard } from './album-card';
@@ -22,7 +22,7 @@ import { AlbumCard } from './album-card';
   `,
 })
 export class AlbumGrid {
-  private readonly player = inject(PlayerService);
+  private readonly player = inject(Player);
   private readonly albumTracks = inject(AlbumTracksService);
   protected readonly router = inject(Router);
   readonly albums = input.required<AlbumInfo[]>();

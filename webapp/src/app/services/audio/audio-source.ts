@@ -9,6 +9,9 @@ export interface AudioListener {
   onError(message: string): void;
 }
 
+/** El navegador no deja arrancar el sonido en una página que nadie tocó todavía. */
+export const NEEDS_CLICK = 'Dale play en la compu: el navegador no dejó arrancar la música';
+
 /** De dónde sale el sonido. El reproductor maneja la cola y no sabe cómo suena cada tema. */
 export interface AudioSource {
   listen(listener: AudioListener): void;

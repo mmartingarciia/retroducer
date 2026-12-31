@@ -1,6 +1,6 @@
 import { Directive, inject, input, output } from '@angular/core';
 import { ContextMenuService } from '../services/context-menu.service';
-import { PlayerService } from '../services/player.service';
+import { Player } from '../services/player';
 import type { Track } from '../types/track';
 
 /** Clic derecho sobre un tema. Reproducirlo depende de la lista, así que solo avisa. */
@@ -10,7 +10,7 @@ import type { Track } from '../types/track';
 })
 export class TrackMenu {
   private readonly menu = inject(ContextMenuService);
-  private readonly player = inject(PlayerService);
+  private readonly player = inject(Player);
 
   readonly track = input.required<Track>({ alias: 'appTrackMenu' });
   readonly playTrack = output<void>();

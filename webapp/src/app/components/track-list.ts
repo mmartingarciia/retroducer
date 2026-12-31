@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { TrackMenu } from '../directives/track-menu';
-import { PlayerService } from '../services/player.service';
+import { Player } from '../services/player';
 import { TrackSortService } from '../services/track-sort.service';
 import type { Track } from '../types/track';
 import { matchesSearch } from '../utils/matches-search';
@@ -52,7 +52,7 @@ import { TrackRow } from './track-row';
   `,
 })
 export class TrackList {
-  protected readonly player = inject(PlayerService);
+  protected readonly player = inject(Player);
   protected readonly sort = inject(TrackSortService);
   readonly tracks = input.required<Track[]>();
   /** Muestra de qué álbum es cada tema, para listas que mezclan varios. */

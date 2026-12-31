@@ -1,9 +1,10 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { AlbumMenu } from '../directives/album-menu';
-import { PlayerService } from '../services/player.service';
+import { Player } from '../services/player';
 import { TrackSortService } from '../services/track-sort.service';
 import type { Album } from '../types/album';
 import { countLabel } from '../utils/count-label';
+import { IS_REMOTE } from '../utils/is-remote';
 import { Cover } from './cover';
 import { SendToDevice } from './device/send-to-device';
 import { PlayButton } from './play-button';
@@ -21,7 +22,7 @@ import { OpenInSpotify } from './spotify/open-in-spotify';
       <p class="mb-4 text-muted">{{ count() }}</p>
       <div class="flex flex-wrap items-center gap-3">
         <app-play-button [label]="'Reproducir ' + album().title" (click)="play()" />
-        @if (album().source === 'local') {
+        @if (album().source === 'local' && !isRemote) {
           <app-send-to-device [albumId]="album().id" />
         }
         @if (album().link; as link) {
@@ -33,7 +34,8 @@ import { OpenInSpotify } from './spotify/open-in-spotify';
 })
 export class AlbumSummary {
   private readonly sort = inject(TrackSortService);
-  private readonly player = inject(PlayerService);
+  private readonly player = inject(Player);
+  protected readonly isRemote = inject(IS_REMOTE);
   readonly album = input.required<Album>();
   /** Si abajo se pueden ordenar los temas, el play sigue ese orden. */
   readonly sortable = input(false);

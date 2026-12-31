@@ -19,11 +19,13 @@ import { ViewSwitch } from './view-switch';
         [value]="query()"
         (valueChange)="search($event)"
       />
-      <app-view-switch
-        [options]="view.views"
-        [selected]="view.current().id"
-        (selectedChange)="view.open($event)"
-      />
+      @if (view.views.length > 1) {
+        <app-view-switch
+          [options]="view.views"
+          [selected]="view.current().id"
+          (selectedChange)="view.open($event)"
+        />
+      }
     </header>
   `,
 })

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { PlayerService } from '../../services/player.service';
+import { Player } from '../../services/player';
 import { WheelStep } from '../../directives/wheel-step';
 import { Icon } from '../icon';
 
@@ -27,6 +27,6 @@ import { Icon } from '../icon';
   `,
 })
 export class VolumeSlider {
-  protected readonly player = inject(PlayerService);
+  protected readonly player = inject(Player);
   protected readonly wheelStep = 0.05;
 }

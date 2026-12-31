@@ -4,10 +4,12 @@ import { BackgroundArt } from '../components/background-art';
 import { ContextMenu } from '../components/context-menu';
 import { NavLink } from '../components/nav-link';
 import { PlayerBar } from '../components/player/player-bar';
+import { RemoteStatus } from '../components/player/remote-status';
 import { SidePanel } from '../components/side-panel';
 import { Topbar } from '../components/topbar';
 import { ScrollMemory } from '../directives/scroll-memory';
 import { ViewService } from '../services/view.service';
+import { IS_REMOTE } from '../utils/is-remote';
 
 @Component({
   selector: 'app-layout',
@@ -17,6 +19,7 @@ import { ViewService } from '../services/view.service';
     ContextMenu,
     NavLink,
     PlayerBar,
+    RemoteStatus,
     ScrollMemory,
     SidePanel,
     Topbar,
@@ -42,6 +45,9 @@ import { ViewService } from '../services/view.service';
         </main>
       </div>
 
+      @if (isRemote) {
+        <app-remote-status />
+      }
       <app-player-bar />
       <app-context-menu />
     </div>
@@ -49,4 +55,5 @@ import { ViewService } from '../services/view.service';
 })
 export class AppLayout {
   protected readonly view = inject(ViewService);
+  protected readonly isRemote = inject(IS_REMOTE);
 }

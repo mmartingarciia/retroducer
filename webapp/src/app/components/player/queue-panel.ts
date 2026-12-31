@@ -1,7 +1,7 @@
 import { CdkDrag, CdkDropList, type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { Component, inject } from '@angular/core';
-import { PlayerService } from '../../services/player.service';
+import { Player } from '../../services/player';
 import type { Track } from '../../types/track';
 import { Icon } from '../icon';
 import { TrackRow } from '../track-row';
@@ -66,7 +66,7 @@ import { TrackRow } from '../track-row';
   `,
 })
 export class QueuePanel {
-  protected readonly player = inject(PlayerService);
+  protected readonly player = inject(Player);
   /** Con el dedo hay que mantener apretado: si no, deslizar la lista movería temas. */
   protected readonly holdToDrag = { touch: 300, mouse: 0 };
   protected dragged: Track | null = null;

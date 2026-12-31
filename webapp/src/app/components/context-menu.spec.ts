@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AlbumMenu } from '../directives/album-menu';
-import { PlayerService } from '../services/player.service';
+import { Player } from '../services/player';
 import type { Album } from '../types/album';
 import { ContextMenu } from './context-menu';
 
@@ -53,7 +53,7 @@ describe('Menú de clic derecho', () => {
     expect(buttons.length).toBe(5);
     expect(find('Pasar al dispositivo').disabled).toBe(true);
 
-    const add = vi.spyOn(TestBed.inject(PlayerService), 'addToQueue');
+    const add = vi.spyOn(TestBed.inject(Player), 'addToQueue');
     find('Agregar a la cola').click();
     await fixture.whenStable();
     expect(add).toHaveBeenCalledOnce();

@@ -4,7 +4,7 @@ import type { Track } from '../../types/track';
 import { loadSpotifySdk } from '../spotify/load-spotify-sdk';
 import { SpotifyApiService } from '../spotify/spotify-api.service';
 import { SpotifyAuthService } from '../spotify/spotify-auth.service';
-import type { AudioListener, AudioSource } from './audio-source';
+import { NEEDS_CLICK, type AudioListener, type AudioSource } from './audio-source';
 
 const DEVICE_NAME = 'Retroducer';
 const PROGRESS_EVERY_MS = 250;
@@ -231,7 +231,7 @@ export class SpotifySource implements AudioSource {
 
     player.addListener('player_state_changed', (state) => this.onState(state));
     player.addListener('playback_error', () => this.fail('No se pudo reproducir este tema'));
-    player.addListener('autoplay_failed', () => this.fail('Tocá play otra vez para que arranque'));
+    player.addListener('autoplay_failed', () => this.fail(NEEDS_CLICK));
 
     await new Promise<void>((resolve, reject) => {
       let isReady = false;

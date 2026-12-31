@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { PlayerService } from '../../services/player.service';
+import { Player } from '../../services/player';
 import { formatTime } from '../../utils/format-time';
 import { OpenInSpotify } from '../spotify/open-in-spotify';
 import { Cassette } from './cassette';
@@ -50,7 +50,7 @@ import { VolumeSlider } from './volume-slider';
   `,
 })
 export class PlayerBar {
-  protected readonly player = inject(PlayerService);
+  protected readonly player = inject(Player);
   protected readonly queueOpen = signal(false);
 
   protected readonly time = computed(

@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
 import type { Track } from '../../types/track';
-import type { AudioListener, AudioSource } from './audio-source';
+import { NEEDS_CLICK, type AudioListener, type AudioSource } from './audio-source';
 
 /** Los FLAC que sirve el backend, con el reproductor del navegador. */
 @Injectable({ providedIn: 'root' })
 export class LocalSource implements AudioSource {
   private readonly audio = new Audio();
+  private listener: AudioListener | null = null;
 
   listen(listener: AudioListener) {
+    this.listener = listener;
     const audio = this.audio;
     audio.addEventListener('timeupdate', () => listener.onProgress(audio.currentTime));
     audio.addEventListener('loadedmetadata', () => listener.onDuration(audio.duration));
@@ -28,7 +30,9 @@ export class LocalSource implements AudioSource {
 
   resume() {
     // Si se cambia de tema antes de que arranque, play() se rechaza: no es un error
-    this.audio.play().catch(() => {});
+    this.audio.play().catch((error) => {
+      if (error.name === 'NotAllowedError') this.listener?.onError(NEEDS_CLICK);
+    });
   }
 
   async stop() {

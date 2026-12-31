@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { PlayerService } from '../../services/player.service';
+import { Player } from '../../services/player';
 import { SpotifyLibraryService } from '../../services/spotify/spotify-library.service';
 import type { Playlist } from '../../types/playlist';
 import { AlbumCard } from '../album-card';
@@ -41,7 +41,7 @@ import { OpenInSpotify } from './open-in-spotify';
 })
 export class PlaylistGrid {
   protected readonly router = inject(Router);
-  private readonly player = inject(PlayerService);
+  private readonly player = inject(Player);
   private readonly library = inject(SpotifyLibraryService);
 
   readonly playlists = input.required<Playlist[]>();

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { PlayerService } from '../services/player.service';
+import { Player } from '../services/player';
 import type { Track } from '../types/track';
 import { TrackList } from './track-list';
 
@@ -11,7 +11,7 @@ describe('TrackList', () => {
   it('buscar solo cambia lo que se ve: la cola sigue con la lista completa', () => {
     const play = vi.fn();
     TestBed.configureTestingModule({
-      providers: [{ provide: PlayerService, useValue: { play, currentTrack: signal(null) } }],
+      providers: [{ provide: Player, useValue: { play, currentTrack: signal(null) } }],
     });
     const fixture = TestBed.createComponent(TrackList);
     const tracks = [track('Uno', 'Ana'), track('Canción', 'Beto'), track('Tres', 'Ana')];
@@ -42,7 +42,7 @@ describe('TrackList', () => {
   it('ordenada, la cola sigue el orden que se ve', () => {
     const play = vi.fn();
     TestBed.configureTestingModule({
-      providers: [{ provide: PlayerService, useValue: { play, currentTrack: signal(null) } }],
+      providers: [{ provide: Player, useValue: { play, currentTrack: signal(null) } }],
     });
     const fixture = TestBed.createComponent(TrackList);
     const [uno, dos] = [track('Uno', 'Beto'), track('Dos', 'Ana')];
@@ -60,7 +60,7 @@ describe('TrackList', () => {
 
   it('muestra el compositor solo en la clásica y si no es el artista', () => {
     TestBed.configureTestingModule({
-      providers: [{ provide: PlayerService, useValue: { currentTrack: signal(null) } }],
+      providers: [{ provide: Player, useValue: { currentTrack: signal(null) } }],
     });
     const fixture = TestBed.createComponent(TrackList);
     const by = (artist: string, composer: string | null, albumArtist: string) => ({

@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CdkDrag, CdkDropList, type CdkDragDrop } from '@angular/cdk/drag-drop';
-import { PlayerService } from '../../services/player.service';
+import { Player } from '../../services/player';
 import type { Track } from '../../types/track';
 import { QueuePanel } from './queue-panel';
 
@@ -16,7 +16,7 @@ describe('QueuePanel', () => {
       moveInQueue: vi.fn(),
       removeFromQueue: vi.fn(),
     };
-    TestBed.configureTestingModule({ providers: [{ provide: PlayerService, useValue: player }] });
+    TestBed.configureTestingModule({ providers: [{ provide: Player, useValue: player }] });
     const fixture = TestBed.createComponent(QueuePanel);
     fixture.detectChanges();
     const drag = (from: number, to: number, meanwhile = () => {}) => {

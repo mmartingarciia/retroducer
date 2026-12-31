@@ -5,7 +5,7 @@ import { PlayButton } from '../../components/play-button';
 import { ListStatus } from '../../components/spotify/list-status';
 import { OpenInSpotify } from '../../components/spotify/open-in-spotify';
 import { TrackList } from '../../components/track-list';
-import { PlayerService } from '../../services/player.service';
+import { Player } from '../../services/player';
 import { TrackSortService } from '../../services/track-sort.service';
 import { SpotifyAuthService } from '../../services/spotify/spotify-auth.service';
 import { SpotifyLibraryService } from '../../services/spotify/spotify-library.service';
@@ -51,7 +51,7 @@ import { countLabel } from '../../utils/count-label';
 })
 export class PlaylistDetail {
   private readonly auth = inject(SpotifyAuthService);
-  protected readonly player = inject(PlayerService);
+  protected readonly player = inject(Player);
   protected readonly sort = inject(TrackSortService);
   protected readonly library = inject(SpotifyLibraryService);
 

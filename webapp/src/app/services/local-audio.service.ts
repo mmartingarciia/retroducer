@@ -35,7 +35,7 @@ export class LocalAudioService {
       },
       error: () => {
         this.requested = false;
-        this.error.set(`No me pude conectar al backend en ${API_BASE}. ¿Está corriendo?`);
+        this.error.set('No me pude conectar al backend. ¿Está corriendo?');
         this.loading.set(false);
       },
     });

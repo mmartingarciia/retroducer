@@ -3,6 +3,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { IS_REMOTE } from '../utils/is-remote';
 
 interface AppView {
   id: string;
@@ -59,12 +60,13 @@ export class ViewService {
     { initialValue: inject(Location).path() },
   );
 
-  readonly views = VIEWS;
+  /** Desde otro aparato solo se controla la música: ni la cuenta de Spotify ni el reproductor. */
+  readonly views = inject(IS_REMOTE) ? VIEWS.filter(({ id }) => id === 'local') : VIEWS;
   readonly current = computed(
     () =>
-      VIEWS.find((view) =>
+      this.views.find((view) =>
         [view.search, ...view.links].some(({ path }) => this.url().startsWith(path)),
-      ) ?? VIEWS[0],
+      ) ?? this.views[0],
   );
 
   isSearch(url: string): boolean {

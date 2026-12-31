@@ -3,14 +3,15 @@ import type { Track } from '../types/track';
 import type { AudioSource } from './audio/audio-source';
 import { LocalSource } from './audio/local-source';
 import { SpotifySource } from './audio/spotify-source';
+import type { Player } from './player';
 import { Queue } from './queue';
 
 const RESTART_AFTER_SECONDS = 3;
 const VOLUME_KEY = 'player_volume';
 
-/** La cola y los controles. El sonido sale de una fuente distinta según de dónde es el tema. */
+/** El reproductor de esta ventana: la cola y los controles. El sonido sale de una fuente distinta según de dónde es el tema. */
 @Injectable({ providedIn: 'root' })
-export class PlayerService {
+export class PlayerService implements Player {
   private readonly sources: Record<Track['source'], AudioSource> = {
     local: inject(LocalSource),
     spotify: inject(SpotifySource),

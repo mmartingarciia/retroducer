@@ -1,5 +1,5 @@
 import { Component, inject, model } from '@angular/core';
-import { PlayerService } from '../../services/player.service';
+import { Player } from '../../services/player';
 import { IconButton } from '../icon-button';
 import { PlayButton } from '../play-button';
 
@@ -30,6 +30,6 @@ import { PlayButton } from '../play-button';
   `,
 })
 export class PlayerControls {
-  protected readonly player = inject(PlayerService);
+  protected readonly player = inject(Player);
   readonly queueOpen = model(false);
 }
