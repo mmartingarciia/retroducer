@@ -46,9 +46,27 @@ Hace falta **Node 22.9 o más nuevo** y **ffmpeg**, que convierte los temas para
    npm --prefix backend start
    ```
 
-4. Entrar a `http://127.0.0.1:3000`. Solo responde en esta compu.
+4. Entrar a `http://127.0.0.1:3000`. Solo responde en esta compu, y solo a la web de Retroducer.
 
 Para programar la web conviene, con el back andando, `npm --prefix webapp start` y entrar a `http://127.0.0.1:4200`: ahí los cambios se ven al guardar.
+
+### Usarlo desde el celular
+
+Suena en la compu y el celular lo controla. Hace falta [Tailscale](https://tailscale.com) en los dos, con la misma cuenta, y tener HTTPS habilitado en Tailscale.
+
+```bash
+sudo tailscale set --hostname=retroducer --operator=$USER
+```
+
+```bash
+tailscale serve --bg --https=443 http://127.0.0.1:3000
+```
+
+```bash
+tailscale serve --bg --http=80 http://127.0.0.1:3000
+```
+
+En el celular se entra con `http://retroducer`. Para instalarlo como app hay que entrar con la dirección completa, `https://retroducer.….ts.net`, que muestra `tailscale serve status`.
 
 ### Conectar Spotify
 

@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const mm = require('music-metadata');
 const { LIBRARY_ROOT, getAlbums, getTracks } = require('./library');
+const { DEV_ORIGINS, onlyRetroducer } = require('./only-retroducer');
 const deviceRoutes = require('./device/routes');
 const remoteRoutes = require('./remote/routes');
 
@@ -11,7 +12,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const WEB_ROOT = path.join(__dirname, '../webapp/dist/webapp/browser');
 
-app.use(cors());
+app.use(onlyRetroducer);
+app.use(cors({ origin: DEV_ORIGINS }));
 app.use('/api/remote', remoteRoutes); // before the general JSON limit: it has its own
 app.use(express.json());
 app.use('/api/device', deviceRoutes);
@@ -129,7 +131,8 @@ app.get(/^\/(?!api\/)/, (req, res) => {
 });
 
 // ─────────────────────────────────────────────
-// Start server. Only for this computer: there is no login, and it can delete albums from the device
+// Start server. Only for this computer: there is no login, and it can delete albums from the device.
+// Tailscale is what lets the user's other devices in.
 // ─────────────────────────────────────────────
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`\n🎵 Retroducer Backend running at http://localhost:${PORT}`);
