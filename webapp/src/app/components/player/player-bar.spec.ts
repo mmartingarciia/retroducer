@@ -67,6 +67,15 @@ describe('PlayerBar', () => {
     expect(player.setVolume).toHaveBeenCalledWith(0.2);
   });
 
+  it('en la compu tocar afuera cierra la cola', () => {
+    const { page, click } = setup(false);
+    click('[aria-label=Cola]');
+    click('app-queue-panel');
+    expect(page.querySelector('app-queue-panel')).not.toBeNull();
+    click('.queue-backdrop');
+    expect(page.querySelector('app-queue-panel')).toBeNull();
+  });
+
   it('en la compu sigue todo en la barra', () => {
     const { page } = setup(false);
     expect(page.querySelector('app-mini-player')).toBeNull();

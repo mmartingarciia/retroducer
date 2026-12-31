@@ -35,6 +35,8 @@ import { VolumeSlider } from './volume-slider';
         }
       } @else {
         @if (queueOpen()) {
+          <!-- Tocar afuera cierra la cola; la barra queda encima para poder seguir usándola -->
+          <div class="queue-backdrop fixed inset-0" (click)="queueOpen.set(false)"></div>
           <app-queue-panel
             class="absolute bottom-full right-9 max-h-[50vh] w-[28rem] rounded-t-panel ring-4 ring-forest"
           />
@@ -42,7 +44,7 @@ import { VolumeSlider } from './volume-slider';
 
         <section
           aria-label="Reproductor"
-          class="grid grid-cols-[14rem_1fr_auto] items-center gap-x-8 gap-y-3 px-9 py-4"
+          class="relative grid grid-cols-[14rem_1fr_auto] items-center gap-x-8 gap-y-3 px-9 py-4"
         >
           <app-cassette
             class="row-span-2"
